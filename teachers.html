@@ -3,77 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Кабинет партнёра — WordSprint</title>
+  <title>Кабинет преподавателя и школы — Lexora</title>
   <script src="config.js"></script>
   <style>
     :root {
       --bg: #0b0f19; --card: #131a2a; --input-bg: #0d1322; --border: #232d45;
       --text: #f1f5f9; --muted: #94a3b8; --primary: #6366f1; --primary-hover: #4f46e5;
-      --accent: #10b981; --warning: #f59e0b; --danger: #ef4444;
+      --accent: #10b981; --danger: #ef4444; --warning: #f59e0b;
     }
     [data-theme="light"] {
       --bg: #f8fafc; --card: #ffffff; --input-bg: #f1f5f9; --border: #cbd5e1;
       --text: #0f172a; --muted: #475569; --primary: #4f46e5; --primary-hover: #4338ca;
-      --accent: #059669; --warning: #d97706; --danger: #dc2626;
+      --accent: #059669; --danger: #dc2626; --warning: #d97706;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
     a { color: inherit; text-decoration: none; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
     header { border-bottom: 1px solid var(--border); background: var(--card); position: sticky; top: 0; z-index: 50; }
     .nav { display: flex; justify-content: space-between; align-items: center; min-height: 64px; flex-wrap: wrap; gap: 10px; padding: 8px 0; }
     .logo { font-weight: 800; font-size: 1.25rem; }
     .nav-links { display: flex; gap: 15px; font-size: 0.9rem; color: var(--muted); flex-wrap: wrap; align-items: center; }
     .nav-links a:hover, .nav-links a.active { color: var(--primary); font-weight: 600; }
     .theme-btn { background: var(--input-bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
-    .hero { padding: 30px 0 16px; text-align: center; }
-    h1 { font-size: 1.95rem; font-weight: 800; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-bottom: 20px; }
-    .card h2 { font-size: 1.18rem; margin-bottom: 6px; }
-    .desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 11px 0 5px; }
-    input, textarea, select { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 0.94rem; outline: none; }
-    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; border: none; font-weight: 600; font-size: 0.9rem; cursor: pointer; background: var(--primary); color: #fff; }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-secondary { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-top: 20px; }
+    h1 { font-size: 1.65rem; font-weight: 800; margin-bottom: 6px; }
+    h2 { font-size: 1.15rem; margin-bottom: 10px; }
+    .desc { color: var(--muted); font-size: 0.88rem; margin-bottom: 12px; }
+    label { display: block; font-size: 0.83rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, textarea { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 0.94rem; outline: none; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-radius: 10px; border: none; font-weight: 600; font-size: 0.88rem; cursor: pointer; background: var(--primary); color: #fff; margin-top: 12px; }
     .btn-accent { background: var(--accent); color: #fff; }
-    .btn-del { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); }
-    .btn-sm { padding: 6px 11px; font-size: 0.82rem; }
-    .teacher-bar { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
-    .code-pill { font-family: monospace; font-weight: 800; background: var(--input-bg); padding: 3px 10px; border-radius: 7px; color: var(--accent); border: 1px solid var(--border); }
-    .tabs-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
-    .tab-btn { padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .btn-sec { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; margin-top: 0; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-weight: 700; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
-    @media (max-width: 680px) { .stats-row { grid-template-columns: 1fr; } }
-    .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
-    .stat-box.ambassador { border-color: rgba(245, 158, 11, 0.5); background: linear-gradient(135deg, var(--card), rgba(245, 158, 11, 0.08)); }
-    .stat-val { font-size: 1.5rem; font-weight: 800; }
-    .stat-lbl { font-size: 0.84rem; color: var(--muted); }
-    .mode-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0 8px; }
-    @media (max-width: 720px) { .mode-grid { grid-template-columns: 1fr 1fr; } }
-    .mode-card { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); cursor: pointer; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-    .mode-card.active { border-color: var(--primary); background: rgba(99, 102, 241, 0.16); color: var(--primary); }
-    .word-row { display: grid; grid-template-columns: 1fr 1fr 1.2fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
-    @media (max-width: 760px) { .word-row { grid-template-columns: 1fr; border-bottom: 1px solid var(--border); padding-bottom: 10px; } }
-    .row-actions { display: flex; gap: 4px; flex-wrap: wrap; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
-    .tag-ok { background: rgba(16, 185, 129, 0.15); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
-    .tag-wait { background: rgba(245, 158, 11, 0.15); color: var(--warning); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
-    .tag-rej { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
-    .mistake-word { display: inline-block; background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 2px 7px; border-radius: 5px; font-size: 0.78rem; margin: 2px; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
-    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 18px; max-width: 560px; width: 100%; padding: 24px; max-height: 90vh; overflow-y: auto; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+    .list-row { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
 <header>
   <div class="container nav">
-    <a href="index.html" class="logo">⚡ WordSprint</a>
+    <a href="index.html" class="logo">⚡ Lexora</a>
     <nav class="nav-links">
       <a href="index.html">Главная</a>
       <a href="profile.html">Мой профиль</a>
@@ -86,319 +62,570 @@
 </header>
 
 <main class="container" style="padding-bottom: 60px;">
-  <section class="hero"><h1 id="pageMainTitle">Кабинет преподавателя</h1></section>
+  <div id="tchAuthCard" class="card" style="max-width: 500px; margin: 36px auto;">
+    <h1>Кабинет преподавателя и школы</h1>
+    <p class="desc">Создавайте уроки для учеников, следите за успеваемостью и выдавайте именные грамоты.</p>
 
-  <div id="guestLoginBar" class="card" style="max-width: 640px; margin: 0 auto 24px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabTchLogin" onclick="switchTchTab('login')">🔑 Вход в кабинет</button>
+      <button class="tab-btn" id="tabTchReg" onclick="switchTchTab('reg')">✨ Регистрация</button>
+    </div>
+
+    <div id="tchLoginBox">
+      <label>Код кабинета (TCH-XXXX / SCH-XXXX) или Email</label>
+      <input type="text" id="tchLoginIdent" placeholder="Например: TCH-4812 или teacher@mail.ru">
+      <label>Пароль</label>
+      <input type="password" id="tchLoginPass" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') loginTeacher()">
+      <button class="btn" style="width:100%;" onclick="loginTeacher()">🚀 Войти в кабинет</button>
+    </div>
+
+    <div id="tchRegBox" class="hidden">
+      <label>Тип аккаунта</label>
+      <select id="tchRegType">
+        <option value="TCH">Частный репетитор (код TCH-XXXX)</option>
+        <option value="SCH">Языковая школа / Центр (код SCH-XXXX)</option>
+      </select>
+      <label>Ваше имя или название школы</label>
+      <input type="text" id="tchRegName" placeholder="Например: Анна Смирнова или Lingua Center">
+      <label>Email (для уведомлений и чеков)</label>
+      <input type="email" id="tchRegEmail" placeholder="name@example.com">
+      <label>Придумайте пароль (минимум 6 символов)</label>
+      <input type="password" id="tchRegPass" placeholder="Минимум 6 символов">
+      <label>Краткое описание для каталога (необязательно)</label>
+      <input type="text" id="tchRegBio" placeholder="Подготовка к ЕГЭ, разговорный английский A1–C1">
+      <button class="btn btn-accent" style="width:100%;" onclick="registerTeacher()">✨ Создать кабинет</button>
+    </div>
+  </div>
+  <div id="tchDashboard" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h1 id="tchDashName" style="margin:0;">—</h1>
+            <span id="tchVerifiedBadge" class="badge" style="background:rgba(99,102,241,0.16); color:var(--primary);">На проверке</span>
+            <span id="tchSchoolMemberBadge" class="badge hidden" style="background:rgba(16,185,129,0.16); color:var(--accent);">🏫 Школа</span>
+          </div>
+          <div style="color:var(--muted); font-size:0.86rem; margin-top:4px;">Код кабинета: <b id="tchDashCode" style="font-family:monospace; color:var(--accent);">TCH-0000</b></div>
+        </div>
+        <button class="btn btn-sec btn-sm" onclick="logoutTeacher()">Выйти</button>
+      </div>
+    </div>
+
+    <div class="card" style="border: 1px solid rgba(99, 102, 241, 0.45); background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(16, 185, 129, 0.06));">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div style="flex:1; min-width:240px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <h2 style="margin:0;">✨ Подписка «Lexora ПЛЮС»</h2>
+            <span id="subStatusBadge" class="badge" style="background:var(--input-bg); color:var(--muted);">Базовый (Бесплатно)</span>
+          </div>
+          <p id="subStatusDesc" style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
+            Уроки по ошибкам учеников в 1 клик, напоминания о ДЗ на почту, дедлайны, аналитика сложных слов, экспорт журнала в Excel и брендированные грамоты.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-accent" style="margin-top:0;" id="buyPlusBtn" onclick="startPlusSubscription()">🚀 Подключить ПЛЮС</button>
+          <button class="btn btn-sec hidden" style="margin-top:0;" id="cancelAutoRenewBtn" onclick="cancelAutoRenew()">Отменить автопродление</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="schoolStaffCard">
+      <h2>👩‍🏫 Преподаватели нашей школы (Бесплатно)</h2>
+      <p class="desc">Создайте аккаунт для учителя вашей школы (система выдаст ему код <b>TCH-XXXX</b> и пароль для входа) или привяжите уже зарегистрированного преподавателя.</p>
+      <div class="grid-2">
+        <div>
+          <label>Создать кабинет новому учителю школы</label>
+          <input type="text" id="newStaffName" placeholder="Имя и фамилия учителя" style="margin-bottom:6px;">
+          <input type="email" id="newStaffEmail" placeholder="Email учителя (для отправки доступа)" style="margin-bottom:6px;">
+          <input type="text" id="newStaffPass" placeholder="Придумайте пароль для входа (от 6 знаков)">
+          <button class="btn btn-accent btn-sm" style="margin-top:8px;" onclick="createSchoolTeacherAccount()">➕ Создать доступ учителю</button>
+        </div>
+        <div>
+          <label>Или привязать существующего учителя по коду</label>
+          <input type="text" id="linkExistingTchCode" placeholder="TCH-0000" style="text-transform:uppercase; font-family:monospace;">
+          <button class="btn btn-sec btn-sm" style="margin-top:8px;" onclick="linkExistingTeacherToSchool()">🔗 Добавить в штат школы</button>
+          <div id="schoolStaffList" style="margin-top:12px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card hidden" id="sharedSchoolLibraryCard">
+      <h2>📚 Общая база уроков школы</h2>
+      <p class="desc">Методические уроки, доступные всем преподавателям вашей школы. Скопируйте код урока и отправьте своим ученикам.</p>
+      <div id="sharedSchoolLessonsList"><p style="color:var(--muted); font-size:0.88rem;">В общей базе школы пока нет уроков.</p></div>
+    </div>
+    <div class="grid-2">
       <div>
-        <h3 style="font-size:1.05rem;">Вход для репетитора, школы или учителя школы</h3>
-        <p style="color:var(--muted); font-size:0.88rem;">Введите код партнёра (например, WS-0000 или SCH-0000-IVAN).</p>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <input type="text" id="loginTeacherCode" placeholder="Код входа" style="width: 185px; text-transform: uppercase; font-family:monospace;">
-        <button class="btn btn-sm" onclick="loginTeacher()">Войти</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="profileHeaderCard" class="teacher-bar hidden">
-    <div>
-      <div style="font-size:0.84rem; color:var(--muted);" id="profileRoleSubtitle">Профиль партнёра</div>
-      <h2 id="dashTeacherName" style="font-size:1.3rem;">—</h2>
-      <div style="margin-top:4px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span>Ваш код: <span id="dashTeacherCode" class="code-pill">—</span></span>
-        <span id="dashVerifyStatus" class="tag-wait">⏳ На проверке</span>
-      </div>
-      <p id="pendingNoticeText" style="color:var(--muted); font-size:0.88rem; margin-top:10px; max-width:650px;"></p>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button id="bonusModalBtn" class="btn btn-secondary btn-sm hidden" onclick="document.getElementById('bonusModal').style.display='flex'">✨ Партнёр Плюс</button>
-      <button class="btn btn-secondary btn-sm" onclick="copyText(currentTeacher.code, 'Код скопирован!')">📋 Копировать код</button>
-      <button class="btn btn-secondary btn-sm" onclick="logoutTeacher()">Выйти</button>
-    </div>
-  </div>
-  <div id="verifiedWorkspace" class="hidden">
-    <div class="stats-row">
-      <div class="stat-box"><div class="stat-val" id="statLessonsCount">0</div><div class="stat-lbl">Уроков в базе</div></div>
-      <div class="stat-box"><div class="stat-val" id="statResultsCount">0</div><div class="stat-lbl">Сдано работ</div></div>
-      <div class="stat-box" id="ambassadorStatBox">
-        <div class="stat-val" id="statAmbassadorVal">0 / 10</div>
-        <div class="stat-lbl" id="statAmbassadorLbl">До статуса «Амбассадор»</div>
-      </div>
-    </div>
-
-    <div class="tabs-bar">
-      <button class="tab-btn active" id="tabBtnEditor" onclick="switchWorkspaceTab('editor')">🛠 Конструктор урока</button>
-      <button class="tab-btn" id="tabBtnLessons" onclick="switchWorkspaceTab('lessons')">📚 Мои уроки</button>
-      <button class="tab-btn" id="tabBtnStudents" onclick="switchWorkspaceTab('students')">👥 Ученики и архив</button>
-      <button class="tab-btn" id="tabBtnJournal" onclick="switchWorkspaceTab('journal')">📊 Журнал и ошибки</button>
-      <button class="tab-btn" id="tabBtnSchedule" onclick="switchWorkspaceTab('schedule')">📅 Расписание и письма</button>
-      <button class="tab-btn hidden" id="tabBtnSchool" onclick="switchWorkspaceTab('school')">🏫 Управление школой</button>
-      <button class="tab-btn" id="tabBtnProfile" onclick="switchWorkspaceTab('profile')">⚙️ Профиль и объявления</button>
-    </div>
-
-    <div id="paneEditor" class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-        <div>
-          <h2 id="editorHeading">Конструктор урока</h2>
-          <p class="desc" style="margin-bottom:0;">Клавиша Enter переводит курсор на следующее поле и добавляет новые строки.</p>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-secondary btn-sm" onclick="openSavedWordsModal()">★ Мой словарь</button>
-          <button class="btn btn-secondary btn-sm" onclick="toggleBulkImport()">📋 Вставить списком</button>
-        </div>
-      </div>
-
-      <div id="bulkImportBox" class="hidden" style="background:var(--input-bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:14px;">
-        <label style="margin-top:0;">Вставьте список слов (формат: слово - перевод):</label>
-        <textarea id="bulkWordsText" style="min-height:100px; font-family:monospace;" oninput="previewBulkCount()"></textarea>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
-          <span id="bulkCountLabel" style="font-size:0.84rem; color:var(--accent);">Распознано слов: 0</span>
-          <button class="btn btn-sm" onclick="applyBulkImport()">Перенести в карточки</button>
-        </div>
-      </div>
-
-      <div style="display:grid; grid-template-columns: 1.3fr 0.7fr 0.7fr; gap:12px; margin-bottom:12px;">
-        <div><label style="margin-top:0;">Название урока</label><input type="text" id="lessonTitle" placeholder="Тема урока"></div>
-        <div><label style="margin-top:0;">Назначить группе</label><select id="lessonTargetGroup"><option value="Все ученики">Все ученики</option></select></div>
-        <div><label style="margin-top:0;">Срок сдачи</label><input type="text" id="lessonDeadline" placeholder="Например: До пятницы"></div>
-      </div>
-
-      <div id="customCodeWrap" class="hidden" style="margin-bottom:12px;">
-        <label style="margin-top:0;">Свой красивый код урока (активен «Партнёр Плюс»)</label>
-        <input type="text" id="customLessonCode" placeholder="Например: CLASS-5A" style="text-transform:uppercase; font-family:monospace;">
-      </div>
-
-      <label>Режим проверки для ученика:</label>
-      <div class="mode-grid">
-        <div class="mode-card active" data-mode="translate" onclick="selectLessonMode('translate')">🎴 Выбор перевода</div>
-        <div class="mode-card" data-mode="listening" onclick="selectLessonMode('listening')">🎧 На слух</div>
-        <div class="mode-card" data-mode="spelling" onclick="selectLessonMode('spelling')">✍️ Написание слова</div>
-        <div class="mode-card" data-mode="mixed" onclick="selectLessonMode('mixed')">🔄 Комбо-режим</div>
-      </div>
-      <div id="modeDescriptionHint" style="font-size:0.84rem; color:var(--primary); margin-bottom:12px;">Ученик увидит английское слово и выберет 1 из 4 вариантов перевода.</div>
-
-      <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px; font-size:0.88rem;">
-        <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; color:var(--text);"><input type="checkbox" id="optRepeatErrors" checked style="width:auto;"> Доводить ошибки до 100%</label>
-        <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; color:var(--text);"><input type="checkbox" id="optShuffle" checked style="width:auto;"> Перемешивать слова</label>
-      </div>
-
-      <div style="background:var(--input-bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="document.getElementById('mediaPanelBody').classList.toggle('hidden')">
-          <span style="font-weight:700; font-size:0.94rem;">🎬 Теория, видео, аудио, фото, PDF и вопросы к материалу</span>
-          <span style="color:var(--primary); font-size:0.85rem;">Открыть / Свернуть ▾</span>
-        </div>
-        <div id="mediaPanelBody" class="hidden" style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
-          <label style="margin-top:0;">Теория / Правило перед уроком (необязательно)</label>
-          <textarea id="lessonTheoryText" style="min-height:70px;" placeholder="Краткое объяснение грамматики или правило..."></textarea>
-          <label>Инструкция ученику</label>
-          <input type="text" id="lessonInstruction" placeholder="Например: Посмотрите видео и ответьте на вопросы">
-          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:8px;">
-            <div><label style="margin-top:0;">Загрузить файл (до 50 МБ)</label><input type="file" id="lessonMediaFile" onchange="uploadLessonMedia(this)"><div id="uploadStatusText" style="font-size:0.8rem; color:var(--accent); margin-top:4px;"></div></div>
-            <div><label style="margin-top:0;">Или ссылка (YouTube / VK / RuTube)</label><input type="text" id="lessonMediaUrl" placeholder="https://..."></div>
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
+            <h2 style="margin:0;">👨‍🎓 Ученики и успеваемость</h2>
+            <button class="btn btn-sec btn-sm" onclick="exportGradebookCsv()">📥 Excel / CSV</button>
           </div>
-          <div style="margin-top:12px;">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:0.86rem; color:var(--muted); font-weight:600;">Вопросы на понимание материала:</span>
-              <button class="btn btn-secondary btn-sm" onclick="addMediaQuestionRow()">+ Добавить вопрос</button>
-            </div>
-            <div id="mediaQuestionsEditor" style="margin-top:8px;"></div>
-          </div>
+          <label>Добавить ученика в журнал</label>
+          <input type="text" id="newStudentName" placeholder="Имя и фамилия ученика" style="margin-bottom:6px;">
+          <input type="text" id="newStudentGroup" placeholder="Группа (например: Вторник 17:00)">
+          <button class="btn btn-sm" style="margin-top:8px;" onclick="addTeacherStudent()">➕ Добавить ученика</button>
+          <div id="teacherStudentsList" style="margin-top:14px;"><p style="color:var(--muted); font-size:0.88rem;">Список учеников пуст.</p></div>
+        </div>
+
+        <div class="card">
+          <h2>🏆 Выдать именную грамоту</h2>
+          <label>Имя и фамилия ученика (как в профиле)</label>
+          <input type="text" id="awardStudentName" placeholder="Иван Иванов">
+          <label>За что выдаётся грамота</label>
+          <input type="text" id="awardTitleInput" placeholder="Например: За отличное знание лексики уровня B1">
+          <button class="btn btn-accent btn-sm" style="margin-top:10px;" onclick="issueStudentAward()">🎖️ Выдать грамоту</button>
         </div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <label style="margin:0;">Слова урока (Слово • Перевод • Пример с авто-пропуском):</label>
-        <span id="lessonEstimateLabel" style="font-size:0.82rem; color:var(--muted);">~2 мин на выполнение</span>
-      </div>
-      <div id="wordRowsContainer"></div>
+      <div>
+        <div class="card">
+          <h2>📝 Создать новый урок</h2>
+          <label>Название урока</label>
+          <input type="text" id="newLessonTitle" placeholder="Например: Travel & Airport (B1)">
+          <label>Режим прохождения</label>
+          <select id="newLessonMode">
+            <option value="translate">Перевод с вариантами</option>
+            <option value="listening">Аудирование (на слух)</option>
+            <option value="pairs">Найди пару</option>
+          </select>
+          <label>Слова урока (каждая пара с новой строки: слово - перевод)</label>
+          <textarea id="newLessonWordsRaw" rows="6" placeholder="journey - путешествие&#10;luggage - багаж&#10;departure - вылет"></textarea>
+          <button class="btn btn-accent" style="width:100%;" onclick="createTeacherLesson()">✨ Создать урок и получить код</button>
+        </div>
 
-      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
-        <button class="btn btn-secondary btn-sm" onclick="addWordRow()">+ Добавить слово</button>
-        <button class="btn btn-secondary btn-sm" onclick="previewLessonAsStudent()">👁 Предпросмотр</button>
-        <button class="btn btn-secondary btn-sm" onclick="saveLesson('draft')">💾 В черновики</button>
-        <button class="btn btn-accent" id="publishLessonBtn" onclick="saveLesson('active')">🚀 Опубликовать урок</button>
-      </div>
-
-      <div id="lessonPublishedBox" class="hidden" style="margin-top:16px; padding:16px; border-radius:12px; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.35);">
-        <div style="font-weight:700; color:var(--accent); margin-bottom:8px;">✅ Урок опубликован! Код: <span class="code-pill" id="publishedLessonCode">—</span></div>
-        <label style="margin-top:4px;">Текст сообщения для учеников (можете отредактировать):</label>
-        <textarea id="publishedCustomMessage" style="min-height:90px; margin-bottom:10px;"></textarea>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-accent btn-sm" onclick="copyText(lastPublishedCode, 'Код скопирован!')">📋 Код</button>
-          <button class="btn btn-secondary btn-sm" onclick="copyPublishedMessage()">💬 Скопировать сообщение</button>
-          <button class="btn btn-secondary btn-sm" onclick="emailLessonToStudents()">✉️ Отправить на Email ученикам</button>
+        <div class="card">
+          <h2>📂 Созданные уроки</h2>
+          <div id="teacherLessonsList"><p style="color:var(--muted); font-size:0.88rem;">Уроков пока нет.</p></div>
         </div>
       </div>
     </div>
-
-    <div id="paneLessons" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h2>📚 Библиотека уроков</h2>
-        <select id="filterLessonsStatus" style="width:180px;" onchange="renderLessonsList()">
-          <option value="all">Все уроки</option>
-          <option value="active">Опубликованные</option>
-          <option value="draft">Черновики</option>
-        </select>
-      </div>
-      <div id="myLessonsList"></div>
-    </div>
-    <div id="paneStudents" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <div>
-          <h2>👥 Ученики, классы и архив выпускников</h2>
-          <p class="desc" style="margin-bottom:0;">Распределяйте учеников по группам, выдавайте грамоты или переносите выпускников в архив.</p>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input type="text" id="newGroupFolderInput" placeholder="Новая группа / класс" style="width:175px;">
-          <button class="btn btn-sm" onclick="addGroupFolder()">+ Группа</button>
-          <button class="btn btn-accent btn-sm" onclick="createChallengeGroup()">🏆 Челлендж XP</button>
-        </div>
-      </div>
-      <div id="groupFoldersBadges" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;"></div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Ученик / Код</th><th>Email</th><th>Группа</th><th>Заметка учителя</th><th>Действия</th></tr></thead>
-          <tbody id="studentsTableBody"></tbody>
-        </table>
-      </div>
-      <details style="margin-top:18px;">
-        <summary style="cursor:pointer; color:var(--muted); font-weight:600;">🎓 Архив выпускников (<span id="archivedCount">0</span>)</summary>
-        <div id="archivedStudentsList" style="margin-top:10px;"></div>
-      </details>
-    </div>
-
-    <div id="paneJournal" class="card hidden">
-      <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.3); border-radius:12px; padding:16px; margin-bottom:20px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <h3 style="font-size:1.05rem; color:var(--danger);">⚠️ Слова для повторения (частые ошибки учеников)</h3>
-            <div id="topMistakesChips" style="margin-top:8px;">Нет ошибок для анализа.</div>
-          </div>
-          <button class="btn btn-sm" onclick="createErrorReviewLesson()">✨ Создать работу над ошибками</button>
-        </div>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2>📊 Журнал выполнения уроков</h2>
-        <div style="display:flex; gap:8px;">
-          <button id="exportCsvBtn" class="btn btn-secondary btn-sm hidden" onclick="exportResultsCsv()">📥 Скачать в Excel (CSV)</button>
-          <button class="btn btn-secondary btn-sm" onclick="loadTeacherData()">🔄 Обновить</button>
-        </div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Урок</th><th>Ученик</th><th>Результат</th><th>Ошибки</th><th>Статус</th><th>Действия</th></tr></thead>
-          <tbody id="resultsTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div id="paneSchedule" class="card hidden">
-      <h2>📹 Постоянная ссылка на онлайн-созвоны</h2>
-      <p class="desc">Эта кнопка появится в личном профиле всех ваших учеников.</p>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
-        <input type="text" id="teacherCallLinkInput" placeholder="https://jit.si..." style="flex:1;">
-        <button class="btn btn-secondary btn-sm" onclick="generateJitsiCall()">⚡ Создать комнату Jitsi</button>
-        <button class="btn btn-sm" onclick="saveCallLink()">💾 Сохранить</button>
-      </div>
-
-      <h2>📅 Расписание занятий</h2>
-      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:8px; margin-bottom:12px;">
-        <input type="text" id="schedDayInput" placeholder="День и время (Чт, 18:00)">
-        <select id="schedGroupSelect"><option value="Все ученики">Все ученики</option></select>
-        <input type="text" id="schedTopicInput" placeholder="Тема занятия">
-        <button class="btn btn-sm" onclick="addScheduleSlot()">+ Добавить</button>
-      </div>
-      <div id="teacherScheduleList" style="margin-bottom:22px;"></div>
-
-      <h2>✉️ Написать сообщение ученикам на Email и в кабинет</h2>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-        <div><label style="margin-top:0;">Кому отправить</label><select id="mailTargetSelect"><option value="Все ученики">Всем ученикам</option></select></div>
-        <div><label style="margin-top:0;">Тема письма</label><input type="text" id="mailSubjectInput" placeholder="Например: Перенос занятия или материалы"></div>
-      </div>
-      <label>Текст сообщения</label>
-      <textarea id="mailBodyInput" style="min-height:85px;" placeholder="Напишите любое сообщение для учеников..."></textarea>
-      <button class="btn btn-accent btn-sm" style="margin-top:10px;" onclick="sendCustomMessageToStudents()">📨 Отправить в кабинеты и открыть Email</button>
-    </div>
-    <div id="paneSchool" class="card hidden">
-      <h2>🏫 Преподаватели школы (Директор и учителя)</h2>
-      <p class="desc">Каждый преподаватель получает свой личный код входа (например, <code>SCH-0000-IVAN</code>) и видит только закреплённые за ним группы.</p>
-      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr auto; gap:8px; margin-bottom:14px;">
-        <input type="text" id="staffNameInput" placeholder="Имя преподавателя">
-        <input type="text" id="staffSpecInput" placeholder="Специализация (ЕГЭ / B1)">
-        <select id="staffGroupSelect"><option value="Общая группа">Общая группа</option></select>
-        <button class="btn btn-sm" onclick="addSchoolStaff()">+ Добавить</button>
-      </div>
-      <div id="schoolStaffList"></div>
-    </div>
-
-    <div id="paneProfile" class="card hidden">
-      <h2>📢 Доска объявлений для учеников</h2>
-      <textarea id="profileAnnouncement" style="min-height:75px;" placeholder="Актуальное объявление для ваших учеников..."></textarea>
-      <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
-      <h2>📝 Карточка в общем каталоге WordSprint</h2>
-      <label>Город и формат занятий</label><input type="text" id="profileCity">
-      <label>Уровни и направления</label><input type="text" id="profileLevel">
-      <label>Контакт для новых учеников</label><input type="text" id="profileTelegram">
-      <label>Описание</label><textarea id="profileBio" style="min-height:80px;"></textarea>
-      <button class="btn btn-accent btn-sm" style="margin-top:12px;" onclick="saveProfileUpdates()">✅ Сохранить профиль и объявление</button>
-    </div>
-  </div>
-
-  <div id="guestRegisterCard" class="card" style="max-width: 640px; margin: 0 auto 48px;">
-    <h2>🎓 Регистрация репетитора или школы</h2>
-    <p class="desc">Все партнёры размещаются в каталоге на равных условиях после проверки документов.</p>
-    <label>Формат</label>
-    <select id="regRole"><option value="tutor">Частный репетитор</option><option value="school">Языковая школа / курсы</option></select>
-    <label>Имя и фамилия (или название школы)</label><input type="text" id="regName" placeholder="Введите имя или название">
-    <label>Email</label><input type="email" id="regEmail" placeholder="Введите Email">
-    <label>Город и формат</label><input type="text" id="regCity" placeholder="Город или онлайн">
-    <label>Уровни обучения</label><input type="text" id="regLevel" placeholder="Уровни CEFR">
-    <label>Подтверждающие документы (диплом/сертификат или ИНН/лицензия школы)</label><input type="text" id="regProof" placeholder="Укажите документы">
-    <label>Контакт для учеников</label><input type="text" id="regTelegram" placeholder="Telegram / VK / телефон">
-    <label>Описание</label><textarea id="regBio" style="min-height:70px;" placeholder="О методике или школе"></textarea>
-    <button class="btn" id="regTeacherBtn" style="width:100%; margin-top:16px;" onclick="registerTeacher()">🚀 Отправить заявку</button>
   </div>
 </main>
+<script>
+  let currentTeacher = null;
 
-<div class="modal-bg" id="awardModal" onclick="if(event.target===this) this.style.display='none'">
-  <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>🏅 Выдать именную грамоту</h3>
-      <button onclick="document.getElementById('awardModal').style.display='none'" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
-    </div>
-    <p style="color:var(--muted); font-size:0.9rem;">Ученик: <b id="awardTargetStudentName">—</b></p>
-    <label>Текст достижения</label><input type="text" id="awardTitleInput" placeholder="За отличные успехи в изучении английского">
-    <button class="btn btn-accent" style="width:100%; margin-top:14px;" onclick="confirmIssueAward()">🏆 Выписать грамоту</button>
-  </div>
-</div>
+  function switchTchTab(tab) {
+    document.getElementById('tabTchLogin').classList.toggle('active', tab === 'login');
+    document.getElementById('tabTchReg').classList.toggle('active', tab === 'reg');
+    document.getElementById('tchLoginBox').classList.toggle('hidden', tab !== 'login');
+    document.getElementById('tchRegBox').classList.toggle('hidden', tab !== 'reg');
+  }
 
-<div class="modal-bg" id="savedWordsModal" onclick="if(event.target===this) this.style.display='none'">
-  <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>★ Мой словарь</h3>
-      <button onclick="document.getElementById('savedWordsModal').style.display='none'" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
-    </div>
-    <div id="savedWordsList" style="max-height:300px; overflow-y:auto;"></div>
-  </div>
-</div>
+  window.addEventListener('DOMContentLoaded', async () => {
+    const saved = localStorage.getItem('ws_teacher_account');
+    if (saved) {
+      try {
+        currentTeacher = JSON.parse(saved);
+        await refreshTeacherDashboard();
+      } catch (e) {}
+    }
+  });
 
-<div class="modal-bg" id="bonusModal" onclick="if(event.target===this) this.style.display='none'">
-  <div class="modal">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>✨ «Партнёр Плюс» (автоподписка)</h3>
-      <button onclick="document.getElementById('bonusModal').style.display='none'" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
-    </div>
-    <div id="plusStatusBanner" style="padding:10px 12px; border-radius:10px; background:var(--input-bg); margin-bottom:12px; font-size:0.88rem;">Статус: Базовый (бесплатный)</div>
-    <p style="color:var(--muted); font-size:0.88rem; margin-bottom:12px;">Подписка на Boosty открывает свои коды уроков (<code>CLASS-5A</code>) и выгрузку ведомостей в Excel (CSV). Срок действия продлевается автоматически на 30 дней по ключу из закрытого поста Boosty:</p>
-    <div style="display:flex; gap:8px; margin-bottom:14px;">
-      <input type="text" id="plusKeyInput" placeholder="Ключ активации (P-000)" style="text-transform:uppercase; font-family:monospace;">
-      <button class="btn btn-sm" onclick="activatePlusKey()">Активировать</button>
-    </div>
-    <a href="https://boosty.to" target="_blank" class="btn btn-accent" style="width:100%;">Оформить автоподписку на Boosty ⚡</a>
-  </div>
-</div>
+  async function registerTeacher() {
+    const type = document.getElementById('tchRegType').value;
+    const name = document.getElementById('tchRegName').value.trim();
+    const email = document.getElementById('tchRegEmail').value.trim();
+    const rawPass = document.getElementById('tchRegPass').value.trim();
+    const bio = document.getElementById('tchRegBio').value.trim();
 
-<script src="teachers.js"></script>
+    if (!name || !email) return alert('Укажите имя (или название школы) и Email!');
+    if (rawPass.length < 6) return alert('Пароль должен содержать минимум 6 символов!');
+
+    const code = generateShortCode(type);
+    const hashed = typeof hashPassword === 'function' ? await hashPassword(rawPass) : rawPass;
+
+    try {
+      const rows = await sbFetch('teachers', {
+        method: 'POST',
+        body: { code, name, email, password: hashed, bio, is_verified: false, is_plus: false }
+      });
+      const created = sbFirst(rows);
+      if (created) {
+        currentTeacher = created;
+        localStorage.setItem('ws_teacher_account', JSON.stringify(created));
+        alert(`Кабинет создан! Ваш код для входа и привязки учеников: ${code}`);
+        await refreshTeacherDashboard();
+      }
+    } catch (e) { alert('Ошибка регистрации: ' + e.message); }
+  }
+
+  async function loginTeacher() {
+    const ident = document.getElementById('tchLoginIdent').value.trim();
+    const rawPass = document.getElementById('tchLoginPass').value.trim();
+    if (!ident || !rawPass) return alert('Введите код кабинета (или Email) и пароль!');
+
+    const up = ident.toUpperCase();
+    const q = (up.startsWith('TCH-') || up.startsWith('SCH-'))
+      ? `code=eq.${encodeURIComponent(up)}&limit=1`
+      : `email=ilike.${encodeURIComponent(ident)}&limit=1`;
+
+    const rows = await sbFetch('teachers', { query: q });
+    const tch = sbFirst(rows);
+    if (!tch) return alert('Кабинет с таким кодом или Email не найден.');
+
+    const hashed = typeof hashPassword === 'function' ? await hashPassword(rawPass) : rawPass;
+    const ok = tch.password === hashed || tch.password === rawPass;
+    if (!ok) return alert('Неверный пароль!');
+
+    currentTeacher = tch;
+    localStorage.setItem('ws_teacher_account', JSON.stringify(tch));
+    await refreshTeacherDashboard();
+  }
+
+  function logoutTeacher() {
+    localStorage.removeItem('ws_teacher_account');
+    location.reload();
+  }
+
+  function isPlusActive() {
+    if (!currentTeacher || !currentTeacher.is_plus) return false;
+    if (currentTeacher.plus_until && new Date() > new Date(currentTeacher.plus_until)) return false;
+    return true;
+  }
+
+  function checkPlusAccess() {
+    if (!isPlusActive()) {
+      alert('Эта функция доступна в подписке «Lexora ПЛЮС». Подключите тариф вверху кабинета!');
+      return false;
+    }
+    return true;
+  }
+
+  function renderSubscriptionBanner() {
+    const isSchool = currentTeacher.code.startsWith('SCH-');
+    const price = isSchool ? 1490 : 490;
+    const planLabel = isSchool ? 'Школа ПЛЮС' : 'Репетитор ПЛЮС';
+    const badge = document.getElementById('subStatusBadge');
+    const desc = document.getElementById('subStatusDesc');
+    const buyBtn = document.getElementById('buyPlusBtn');
+    const cancelBtn = document.getElementById('cancelAutoRenewBtn');
+
+    if (isPlusActive()) {
+      badge.textContent = `💎 Активен (${planLabel})`;
+      badge.style.background = 'rgba(16, 185, 129, 0.2)';
+      badge.style.color = 'var(--accent)';
+      const dateStr = currentTeacher.plus_until ? new Date(currentTeacher.plus_until).toLocaleDateString('ru-RU') : 'активен';
+      desc.textContent = currentTeacher.auto_renew
+        ? `Подписка активна до ${dateStr}. Автопродление (${price} ₽/мес) включено.`
+        : `Подписка активна до ${dateStr}. Автопродление отключено.`;
+      buyBtn.textContent = `🔄 Продлить (${price} ₽)`;
+      cancelBtn.classList.toggle('hidden', !currentTeacher.auto_renew);
+    } else {
+      badge.textContent = 'Базовый (Бесплатно)';
+      buyBtn.textContent = `🚀 Подключить ${planLabel} (${price} ₽/мес)`;
+      cancelBtn.classList.add('hidden');
+    }
+  }
+  async function refreshTeacherDashboard() {
+    const rows = await sbFetch('teachers', { query: `code=eq.${encodeURIComponent(currentTeacher.code)}` });
+    const fresh = sbFirst(rows);
+    if (fresh) {
+      currentTeacher = fresh;
+      localStorage.setItem('ws_teacher_account', JSON.stringify(fresh));
+    }
+
+    document.getElementById('tchAuthCard').classList.add('hidden');
+    document.getElementById('tchDashboard').classList.remove('hidden');
+    document.getElementById('tchDashName').textContent = currentTeacher.name;
+    document.getElementById('tchDashCode').textContent = currentTeacher.code;
+
+    const vBadge = document.getElementById('tchVerifiedBadge');
+    if (currentTeacher.is_verified) {
+      vBadge.textContent = '✅ Проверен';
+      vBadge.style.background = 'rgba(16, 185, 129, 0.2)';
+      vBadge.style.color = 'var(--accent)';
+    }
+
+    renderSubscriptionBanner();
+
+    const isSchoolAccount = currentTeacher.code.startsWith('SCH-');
+    document.getElementById('schoolStaffCard').classList.toggle('hidden', !isSchoolAccount);
+
+    if (isSchoolAccount) {
+      await loadSchoolStaffAndLibrary(currentTeacher.code);
+    } else if (currentTeacher.school_code) {
+      const sBadge = document.getElementById('tchSchoolMemberBadge');
+      sBadge.textContent = `🏫 Преподаватель школы (${currentTeacher.school_code})`;
+      sBadge.classList.remove('hidden');
+      await loadSchoolStaffAndLibrary(currentTeacher.school_code, true);
+    }
+
+    await loadTeacherStudents();
+    await loadTeacherLessons();
+  }
+
+  async function createSchoolTeacherAccount() {
+    const name = document.getElementById('newStaffName').value.trim();
+    const email = document.getElementById('newStaffEmail').value.trim();
+    const rawPass = document.getElementById('newStaffPass').value.trim();
+    if (!name || !email || rawPass.length < 6) {
+      return alert('Укажите имя учителя, его Email и пароль (минимум 6 символов)!');
+    }
+
+    const code = generateShortCode('TCH');
+    const hashed = typeof hashPassword === 'function' ? await hashPassword(rawPass) : rawPass;
+
+    await sbFetch('teachers', {
+      method: 'POST',
+      body: {
+        code, name, email, password: hashed,
+        school_code: currentTeacher.code,
+        bio: `Преподаватель школы «${currentTeacher.name}»`,
+        is_verified: currentTeacher.is_verified,
+        is_plus: isPlusActive()
+      }
+    });
+
+    if (typeof sendEmailAlert === 'function') {
+      await sendEmailAlert(
+        email, name,
+        `Доступ в кабинет преподавателя школы «${currentTeacher.name}»`,
+        `Администратор школы «${currentTeacher.name}» создал для вас кабинет преподавателя в Lexora.\nВаш код для входа: ${code}\nВаш пароль: ${rawPass}`,
+        `${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/teachers.html`
+      );
+    }
+
+    document.getElementById('newStaffName').value = '';
+    document.getElementById('newStaffEmail').value = '';
+    document.getElementById('newStaffPass').value = '';
+    alert(`✅ Доступ создан!\nКод учителя: ${code}\nПароль: ${rawPass}\nДанные также отправлены учителю на Email.`);
+    await loadSchoolStaffAndLibrary(currentTeacher.code);
+  }
+
+  async function linkExistingTeacherToSchool() {
+    const tchCode = document.getElementById('linkExistingTchCode').value.trim().toUpperCase();
+    if (!tchCode) return alert('Введите код преподавателя (TCH-XXXX).');
+    const rows = await sbFetch('teachers', { query: `code=eq.${encodeURIComponent(tchCode)}` });
+    const tch = sbFirst(rows);
+    if (!tch) return alert('Преподаватель с таким кодом не найден.');
+
+    await sbFetch('teachers', {
+      method: 'PATCH',
+      query: `code=eq.${encodeURIComponent(tchCode)}`,
+      body: { school_code: currentTeacher.code }
+    });
+    document.getElementById('linkExistingTchCode').value = '';
+    alert(`✅ Преподаватель ${tch.name} (${tchCode}) добавлен в штат школы!`);
+    await loadSchoolStaffAndLibrary(currentTeacher.code);
+  }
+
+  async function loadSchoolStaffAndLibrary(schoolCode, isTeacherView = false) {
+    const staff = await sbFetch('teachers', { query: `school_code=eq.${encodeURIComponent(schoolCode)}` });
+    if (!isTeacherView) {
+      const sList = document.getElementById('schoolStaffList');
+      sList.innerHTML = (staff && staff.length)
+        ? staff.map(t => `<div class="list-row" style="font-size:0.84rem;"><b>${t.name}</b> • <span style="font-family:monospace; color:var(--accent);">${t.code}</span> (${t.email})</div>`).join('')
+        : '<p style="color:var(--muted); font-size:0.84rem;">В штате пока нет привязанных учителей.</p>';
+    }
+
+    const codes = new Array(schoolCode, ...(staff || new Array()).map(t => t.code));
+    const lessons = await sbFetch('lessons', { query: `teacher_code=in.(${codes.join(',')})&order=created_at.desc&limit=30` });
+    const libCard = document.getElementById('sharedSchoolLibraryCard');
+    const libList = document.getElementById('sharedSchoolLessonsList');
+    if (lessons && lessons.length) {
+      libCard.classList.remove('hidden');
+      libList.innerHTML = lessons.map(l => `
+        <div class="list-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div><b>${l.title}</b> • Код: <b style="font-family:monospace; color:var(--accent);">${l.code}</b> (слов: ${(l.words || new Array()).length})</div>
+          <a href="lesson.html?code=${l.code}" target="_blank" class="btn btn-sec btn-sm">👁 Открыть</a>
+        </div>
+      `).join('');
+    }
+  }
+  async function addTeacherStudent() {
+    const student_name = document.getElementById('newStudentName').value.trim();
+    const group_name = document.getElementById('newStudentGroup').value.trim() || 'Общая группа';
+    if (!student_name) return alert('Введите имя ученика!');
+    const student_code = generateShortCode('STU');
+    await sbFetch('teacher_students', {
+      method: 'POST',
+      body: { teacher_code: currentTeacher.code, student_name, group_name, student_code }
+    });
+    document.getElementById('newStudentName').value = '';
+    alert(`Ученик добавлен! Код ученика для привязки профиля: ${student_code}`);
+    await loadTeacherStudents();
+  }
+
+  async function loadTeacherStudents() {
+    const rows = await sbFetch('teacher_students', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}&order=created_at.desc` });
+    const box = document.getElementById('teacherStudentsList');
+    if (!rows || !rows.length) {
+      box.innerHTML = '<p style="color:var(--muted); font-size:0.88rem;">Список учеников пуст.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(s => `
+      <div class="list-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <b>${s.student_name}</b> <span style="color:var(--muted); font-size:0.82rem;">(${s.group_name || 'Общая'})</span>
+          <div style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Код: ${s.student_code || '—'} ${s.user_id ? '• ✅ Привязан' : ''}</div>
+        </div>
+        <button class="btn btn-sec btn-sm" onclick="createMistakesLessonForStudent('${s.student_name.replace(/'/g, "\\'")}')">🧠 Урок по ошибкам</button>
+      </div>
+    `).join('');
+  }
+
+  async function createTeacherLesson() {
+    const title = document.getElementById('newLessonTitle').value.trim();
+    const mode = document.getElementById('newLessonMode').value;
+    const raw = document.getElementById('newLessonWordsRaw').value.trim();
+    if (!title || !raw) return alert('Укажите название урока и список слов!');
+
+    const words = raw.split('\n').map(line => {
+      const parts = line.split(/[-—–]/);
+      if (parts.length < 2) return null;
+      return { en: parts[0].trim(), ru: parts.slice(1).join('-').trim() };
+    }).filter(Boolean);
+
+    if (!words.length) return alert('Используйте формат: слово - перевод');
+    const code = generateShortCode('LSN');
+
+    await sbFetch('lessons', {
+      method: 'POST',
+      body: { code, teacher_code: currentTeacher.code, title, mode, words, lesson_status: 'active' }
+    });
+
+    document.getElementById('newLessonTitle').value = '';
+    document.getElementById('newLessonWordsRaw').value = '';
+    alert(`✅ Урок «${title}» создан! Код: ${code}`);
+    await loadTeacherLessons();
+  }
+
+  async function loadTeacherLessons() {
+    const rows = await sbFetch('lessons', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}&order=created_at.desc` });
+    const box = document.getElementById('teacherLessonsList');
+    if (!rows || !rows.length) {
+      box.innerHTML = '<p style="color:var(--muted); font-size:0.88rem;">Уроков пока нет.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(l => `
+      <div class="list-row">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <b>${l.title}</b>
+          <span style="font-family:monospace; color:var(--accent); font-weight:700;">${l.code}</span>
+        </div>
+        <div style="font-size:0.8rem; color:var(--muted); margin:4px 0 8px;">
+          Слов: ${(l.words || []).length} ${l.deadline_at ? `• ⏳ До ${new Date(l.deadline_at).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}` : ''}
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <a href="lesson.html?code=${l.code}" target="_blank" class="btn btn-sec btn-sm">▶ Открыть</a>
+          <button class="btn btn-sec btn-sm" onclick="remindPendingStudents('${l.code}', '${l.title.replace(/'/g, "\\'")}')">🔔 Напомнить</button>
+          <button class="btn btn-sec btn-sm" onclick="setLessonDeadline('${l.code}')">⏳ Дедлайн</button>
+          <button class="btn btn-sec btn-sm" onclick="showLessonHardestWords('${l.code}', '${l.title.replace(/'/g, "\\'")}')">📊 Сложные</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function issueStudentAward() {
+    const student_name = document.getElementById('awardStudentName').value.trim();
+    const award_title = document.getElementById('awardTitleInput').value.trim();
+    if (!student_name || !award_title) return alert('Укажите имя ученика и текст награды!');
+    const issuer = (isPlusActive() && currentTeacher.code.startsWith('SCH-'))
+      ? `Школа «${currentTeacher.name}»`
+      : currentTeacher.name;
+
+    await sbFetch('student_awards', {
+      method: 'POST',
+      body: { teacher_code: currentTeacher.code, teacher_name: issuer, student_name, award_title }
+    });
+    document.getElementById('awardStudentName').value = '';
+    document.getElementById('awardTitleInput').value = '';
+    alert(`🏆 Грамота выдана ученику ${student_name}!`);
+  }
+  async function createMistakesLessonForStudent(studentName) {
+    if (!checkPlusAccess()) return;
+    const res = await sbFetch('lesson_results', { query: `student_name=ilike.${encodeURIComponent(studentName)}&order=created_at.desc&limit=20` });
+    const allMistakes = new Set();
+    (res || []).forEach(r => { if (Array.isArray(r.mistakes)) r.mistakes.forEach(w => allMistakes.add(String(w).trim())); });
+    const wordsArr = Array.from(allMistakes);
+    if (!wordsArr.length) return alert(`У ученика ${studentName} пока нет зафиксированных ошибок!`);
+
+    const myLessons = await sbFetch('lessons', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}` });
+    const dictMap = {};
+    (myLessons || []).forEach(l => (l.words || []).forEach(w => { dictMap[w.en.toLowerCase()] = w.ru; }));
+
+    const lessonWords = wordsArr.map(en => ({ en, ru: dictMap[en.toLowerCase()] || 'перевод' }));
+    const code = generateShortCode('ERR');
+    await sbFetch('lessons', {
+      method: 'POST',
+      body: { code, teacher_code: currentTeacher.code, title: `Работа над ошибками: ${studentName}`, mode: 'translate', words: lessonWords, lesson_status: 'active' }
+    });
+    alert(`✅ Урок «Работа над ошибками: ${studentName}» создан (код: ${code})!`);
+    await loadTeacherLessons();
+  }
+
+  async function remindPendingStudents(lessonCode, lessonTitle) {
+    if (!checkPlusAccess()) return;
+    const students = await sbFetch('teacher_students', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}` });
+    const results = await sbFetch('lesson_results', { query: `lesson_code=eq.${encodeURIComponent(lessonCode)}` });
+    const doneNames = new Set((results || []).map(r => r.student_name.trim().toLowerCase()));
+    const pending = (students || []).filter(s => s.user_id && !doneNames.has(s.student_name.trim().toLowerCase()));
+    if (!pending.length) return alert('Все привязанные ученики уже сдали этот урок!');
+
+    const link = `${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/lesson.html?code=${lessonCode}`;
+    for (const s of pending) {
+      await sendAppNotification(s.user_id, `⏰ Напоминание о ДЗ: ${lessonTitle}`, `Преподаватель ${currentTeacher.name} напоминает о прохождении урока «${lessonTitle}».`, link);
+    }
+    alert(`🔔 Напоминание отправлено (${pending.length} чел.)!`);
+  }
+
+  async function setLessonDeadline(lessonCode) {
+    if (!checkPlusAccess()) return;
+    const h = parseInt(prompt('Через сколько часов закрыть приём ответов? (0 — снять дедлайн):', '48'), 10);
+    if (isNaN(h) || h < 0) return;
+    const deadline_at = h === 0 ? null : new Date(Date.now() + h * 3600000).toISOString();
+    await sbFetch('lessons', { method: 'PATCH', query: `code=eq.${encodeURIComponent(lessonCode)}`, body: { deadline_at } });
+    alert(deadline_at ? '⏳ Дедлайн установлен!' : 'Дедлайн снят.');
+    await loadTeacherLessons();
+  }
+
+  async function showLessonHardestWords(lessonCode, lessonTitle) {
+    if (!checkPlusAccess()) return;
+    const results = await sbFetch('lesson_results', { query: `lesson_code=eq.${encodeURIComponent(lessonCode)}` });
+    if (!results || !results.length) return alert('По этому уроку пока нет сданных работ.');
+    const counts = {};
+    results.forEach(r => { if (Array.isArray(r.mistakes)) r.mistakes.forEach(w => { counts[w] = (counts[w] || 0) + 1; }); });
+    const top5 = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    if (!top5.length) return alert('🎉 Ученики не допустили ни одной ошибки!');
+    alert(`📊 Топ сложных слов (${lessonTitle}):\n\n` + top5.map((x, i) => `${i + 1}. ${x[0]} — ошибок: ${x[1]}`).join('\n'));
+  }
+
+  async function exportGradebookCsv() {
+    if (!checkPlusAccess()) return;
+    const students = await sbFetch('teacher_students', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}` });
+    const rows = ['Ученик;Группа;Код ученика'];
+    (students || []).forEach(st => rows.push(`${st.student_name};${st.group_name || 'Общая'};${st.student_code || '—'}`));
+    const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Lexora_Журнал_${currentTeacher.code}.csv`;
+    a.click();
+  }
+
+  async function startPlusSubscription() {
+    const isSchool = currentTeacher.code.startsWith('SCH-');
+    const amount = isSchool ? 1490 : 490;
+    const plan_name = isSchool ? 'school_plus' : 'tutor_plus';
+    const fnUrl = WS_CONFIG.SUPABASE_URL.replace('/rest/v1/', '/functions/v1/yookassa-pay');
+    try {
+      const res = await fetch(fnUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${WS_CONFIG.SUPABASE_KEY}` },
+        body: JSON.stringify({ action: 'create_payment', teacher_code: currentTeacher.code, teacher_email: currentTeacher.email, plan_name, amount })
+      });
+      const data = await res.json();
+      if (data && data.confirmation_url) window.location.href = data.confirmation_url;
+      else throw new Error(data.error || 'Платёжный модуль ожидает ключи ЮKassa');
+    } catch (e) { alert(e.message); }
+  }
+
+  async function cancelAutoRenew() {
+    if (!confirm('Отключить ежемесячное автопродление? Текущий оплаченный период сохранится до конца срока.')) return;
+    await sbFetch('teachers', { method: 'PATCH', query: `code=eq.${encodeURIComponent(currentTeacher.code)}`, body: { auto_renew: false } });
+    alert('Автопродление отключено.');
+    await refreshTeacherDashboard();
+  }
+</script>
 </body>
 </html>
