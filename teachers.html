@@ -62,21 +62,17 @@
 </header>
 
 <main class="container" style="padding-bottom: 60px;">
-  <div id="tchAuthCard" class="card" style="max-width: 500px; margin: 36px auto;">
-    <h1>Кабинет преподавателя и школы</h1>
-    <p class="desc">Создавайте уроки для учеников, следите за успеваемостью и выдавайте именные грамоты.</p>
-
-    <div class="tabs">
-      <button class="tab-btn active" id="tabTchLogin" onclick="switchTchTab('login')">🔑 Вход в кабинет</button>
-      <button class="tab-btn" id="tabTchReg" onclick="switchTchTab('reg')">✨ Регистрация</button>
-    </div>
+   <div id="tchAuthCard" class="card" style="max-width: 480px; margin: 36px auto;">
+    <h1>Кабинет преподавателя</h1>
+    <p class="desc">Войдите по коду кабинета или подайте заявку на регистрацию.</p>
 
     <div id="tchLoginBox">
       <label>Код кабинета (TCH-XXXX / SCH-XXXX) или Email</label>
       <input type="text" id="tchLoginIdent" placeholder="Например: TCH-4812 или teacher@mail.ru">
       <label>Пароль</label>
       <input type="password" id="tchLoginPass" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') loginTeacher()">
-      <button class="btn" style="width:100%;" onclick="loginTeacher()">🚀 Войти в кабинет</button>
+      <button class="btn" style="width:100%;" onclick="loginTeacher()">🔑 Войти в кабинет</button>
+      <button class="btn btn-sec" style="width:100%; margin-top:8px;" onclick="switchTchTab('reg')">✨ Подать заявку на регистрацию</button>
     </div>
 
     <div id="tchRegBox" class="hidden">
@@ -93,40 +89,22 @@
       <input type="password" id="tchRegPass" placeholder="Минимум 6 символов">
       <label>Краткое описание для каталога (необязательно)</label>
       <input type="text" id="tchRegBio" placeholder="Подготовка к ЕГЭ, разговорный английский A1–C1">
-      <button class="btn btn-accent" style="width:100%;" onclick="registerTeacher()">✨ Создать кабинет</button>
+      <button class="btn btn-accent" style="width:100%;" onclick="registerTeacher()">📩 Отправить заявку</button>
+      <button class="btn btn-sec" style="width:100%; margin-top:8px;" onclick="switchTchTab('login')">← Вернуться ко входу</button>
     </div>
   </div>
-  <div id="tchDashboard" class="hidden">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
-        <div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <h1 id="tchDashName" style="margin:0;">—</h1>
-            <span id="tchVerifiedBadge" class="badge" style="background:rgba(99,102,241,0.16); color:var(--primary);">На проверке</span>
-            <span id="tchSchoolMemberBadge" class="badge hidden" style="background:rgba(16,185,129,0.16); color:var(--accent);">🏫 Школа</span>
-          </div>
-          <div style="color:var(--muted); font-size:0.86rem; margin-top:4px;">Код кабинета: <b id="tchDashCode" style="font-family:monospace; color:var(--accent);">TCH-0000</b></div>
-        </div>
-        <button class="btn btn-sec btn-sm" onclick="logoutTeacher()">Выйти</button>
-      </div>
-    </div>
 
-    <div class="card" style="border: 1px solid rgba(99, 102, 241, 0.45); background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(16, 185, 129, 0.06));">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <div style="flex:1; min-width:240px;">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <h2 style="margin:0;">✨ Подписка «Lexora ПЛЮС»</h2>
-            <span id="subStatusBadge" class="badge" style="background:var(--input-bg); color:var(--muted);">Базовый (Бесплатно)</span>
-          </div>
-          <p id="subStatusDesc" style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
-            Уроки по ошибкам учеников в 1 клик, напоминания о ДЗ на почту, дедлайны, аналитика сложных слов, экспорт журнала в Excel и брендированные грамоты.
-          </p>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-accent" style="margin-top:0;" id="buyPlusBtn" onclick="startPlusSubscription()">🚀 Подключить ПЛЮС</button>
-          <button class="btn btn-sec hidden" style="margin-top:0;" id="cancelAutoRenewBtn" onclick="cancelAutoRenew()">Отменить автопродление</button>
-        </div>
-      </div>
+  <div id="tchPendingCard" class="card hidden" style="max-width: 500px; margin: 36px auto; text-align:center;">
+    <div style="font-size:3rem;">⏳</div>
+    <h1 style="margin-top:8px;">Заявка на проверке</h1>
+    <p class="desc">Ваша анкета <b id="pendingTchName">—</b> (<span id="pendingTchCode" style="font-family:monospace; color:var(--accent);">TCH-0000</span>) успешно отправлена и ожидает проверки администратором.</p>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:16px;">Как только заявка будет одобрена, вы получите письмо на почту и полный доступ к кабинету.</p>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn btn-accent" style="margin-top:0;" onclick="refreshTeacherDashboard()">🔄 Проверить статус</button>
+      <button class="btn btn-sec" style="margin-top:0;" onclick="logoutTeacher()">Выйти</button>
+    </div>
+  </div>
+
     </div>
 
     <div class="card hidden" id="schoolStaffCard">
@@ -205,22 +183,12 @@
 <script>
   let currentTeacher = null;
 
-  function switchTchTab(tab) {
-    document.getElementById('tabTchLogin').classList.toggle('active', tab === 'login');
-    document.getElementById('tabTchReg').classList.toggle('active', tab === 'reg');
+ 
+
+    function switchTchTab(tab) {
     document.getElementById('tchLoginBox').classList.toggle('hidden', tab !== 'login');
     document.getElementById('tchRegBox').classList.toggle('hidden', tab !== 'reg');
   }
-
-  window.addEventListener('DOMContentLoaded', async () => {
-    const saved = localStorage.getItem('ws_teacher_account');
-    if (saved) {
-      try {
-        currentTeacher = JSON.parse(saved);
-        await refreshTeacherDashboard();
-      } catch (e) {}
-    }
-  });
 
   async function registerTeacher() {
     const type = document.getElementById('tchRegType').value;
@@ -244,11 +212,64 @@
       if (created) {
         currentTeacher = created;
         localStorage.setItem('ws_teacher_account', JSON.stringify(created));
-        alert(`Кабинет создан! Ваш код для входа и привязки учеников: ${code}`);
         await refreshTeacherDashboard();
       }
-    } catch (e) { alert('Ошибка регистрации: ' + e.message); }
+    } catch (e) { alert('Ошибка отправки заявки: ' + e.message); }
   }
+
+  async function refreshTeacherDashboard() {
+    if (!currentTeacher || !currentTeacher.code) return;
+    try {
+      const rows = await sbFetch('teachers', { query: `code=eq.${encodeURIComponent(currentTeacher.code)}` });
+      const fresh = sbFirst(rows);
+      if (fresh) {
+        currentTeacher = fresh;
+        localStorage.setItem('ws_teacher_account', JSON.stringify(fresh));
+      }
+    } catch (e) { console.error(e); }
+
+    document.getElementById('tchAuthCard').classList.add('hidden');
+
+    // Если заявка ещё не одобрена — показываем ТОЛЬКО окно ожидания
+    if (!currentTeacher.is_verified) {
+      document.getElementById('tchDashboard').classList.add('hidden');
+      document.getElementById('tchPendingCard').classList.remove('hidden');
+      document.getElementById('pendingTchName').textContent = currentTeacher.name;
+      document.getElementById('pendingTchCode').textContent = currentTeacher.code;
+      return;
+    }
+
+    // Заявка одобрена — открываем полноценный кабинет
+    document.getElementById('tchPendingCard').classList.add('hidden');
+    document.getElementById('tchDashboard').classList.remove('hidden');
+    document.getElementById('tchDashName').textContent = currentTeacher.name;
+    document.getElementById('tchDashCode').textContent = currentTeacher.code;
+
+    const vBadge = document.getElementById('tchVerifiedBadge');
+    vBadge.textContent = '✅ Проверен';
+    vBadge.style.background = 'rgba(16, 185, 129, 0.2)';
+    vBadge.style.color = 'var(--accent)';
+
+    try { renderSubscriptionBanner(); } catch (e) {}
+
+    const isSchoolAccount = currentTeacher.code.startsWith('SCH-');
+    document.getElementById('schoolStaffCard').classList.toggle('hidden', !isSchoolAccount);
+
+    try {
+      if (isSchoolAccount) {
+        await loadSchoolStaffAndLibrary(currentTeacher.code);
+      } else if (currentTeacher.school_code) {
+        const sBadge = document.getElementById('tchSchoolMemberBadge');
+        sBadge.textContent = `🏫 Преподаватель школы (${currentTeacher.school_code})`;
+        sBadge.classList.remove('hidden');
+        await loadSchoolStaffAndLibrary(currentTeacher.school_code, true);
+      }
+    } catch (e) {}
+
+    try { await loadTeacherStudents(); } catch (e) {}
+    try { await loadTeacherLessons(); } catch (e) {}
+  }
+
 
   async function loginTeacher() {
     const ident = document.getElementById('tchLoginIdent').value.trim();
@@ -317,43 +338,7 @@
       cancelBtn.classList.add('hidden');
     }
   }
-  async function refreshTeacherDashboard() {
-    const rows = await sbFetch('teachers', { query: `code=eq.${encodeURIComponent(currentTeacher.code)}` });
-    const fresh = sbFirst(rows);
-    if (fresh) {
-      currentTeacher = fresh;
-      localStorage.setItem('ws_teacher_account', JSON.stringify(fresh));
-    }
-
-    document.getElementById('tchAuthCard').classList.add('hidden');
-    document.getElementById('tchDashboard').classList.remove('hidden');
-    document.getElementById('tchDashName').textContent = currentTeacher.name;
-    document.getElementById('tchDashCode').textContent = currentTeacher.code;
-
-    const vBadge = document.getElementById('tchVerifiedBadge');
-    if (currentTeacher.is_verified) {
-      vBadge.textContent = '✅ Проверен';
-      vBadge.style.background = 'rgba(16, 185, 129, 0.2)';
-      vBadge.style.color = 'var(--accent)';
-    }
-
-    renderSubscriptionBanner();
-
-    const isSchoolAccount = currentTeacher.code.startsWith('SCH-');
-    document.getElementById('schoolStaffCard').classList.toggle('hidden', !isSchoolAccount);
-
-    if (isSchoolAccount) {
-      await loadSchoolStaffAndLibrary(currentTeacher.code);
-    } else if (currentTeacher.school_code) {
-      const sBadge = document.getElementById('tchSchoolMemberBadge');
-      sBadge.textContent = `🏫 Преподаватель школы (${currentTeacher.school_code})`;
-      sBadge.classList.remove('hidden');
-      await loadSchoolStaffAndLibrary(currentTeacher.school_code, true);
-    }
-
-    await loadTeacherStudents();
-    await loadTeacherLessons();
-  }
+  
 
   async function createSchoolTeacherAccount() {
     const name = document.getElementById('newStaffName').value.trim();
