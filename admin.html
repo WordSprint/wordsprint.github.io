@@ -3,332 +3,462 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Админ-панель — WordSprint</title>
-  <script src="config.js"></script>
+  <title>Админ-панель — Lexora</title>
+  
+  <script src="lexora-core.js"></script>
   <style>
     :root {
-      --bg: #0b0f19; --card: #131a2a; --input-bg: #0d1322; --border: #232d45;
-      --text: #f1f5f9; --muted: #94a3b8; --primary: #6366f1; --accent: #10b981; --danger: #ef4444; --warning: #f59e0b;
+      --bg: #0b1120; --card: #131c31; --card-hover: #1a2540; --border: #243252;
+      --text: #f1f5f9; --muted: #94a3b8; --primary: #3b82f6; --green: #10b981;
+      --red: #ef4444; --amber: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
-    a { color: inherit; text-decoration: none; }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-    header { border-bottom: 1px solid var(--border); background: var(--card); }
-    .nav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
-    .logo { font-weight: 800; font-size: 1.2rem; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px; margin-top: 22px; }
-    h1 { font-size: 1.75rem; font-weight: 800; }
-    h2 { font-size: 1.18rem; margin-bottom: 12px; }
-    input, select { padding: 10px 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 0.94rem; outline: none; width: 100%; }
-    label { display: block; font-size: 0.84rem; color: var(--muted); margin: 10px 0 4px; }
-    .btn { padding: 9px 14px; border-radius: 9px; border: none; font-weight: 600; cursor: pointer; background: var(--primary); color: #fff; font-size: 0.86rem; }
-    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
-    .btn-ok { background: var(--accent); color: #fff; }
-    .btn-warn { background: var(--warning); color: #0b0f19; }
-    .btn-del { background: rgba(239, 68, 68, 0.16); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.4); }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
-    @media (max-width: 720px) { .stats-grid { grid-template-columns: 1fr 1fr; } }
-    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
-    .stat-num { font-size: 1.75rem; font-weight: 800; color: var(--accent); }
-    .stat-lbl { color: var(--muted); font-size: 0.85rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
-    .badge-ok { background: rgba(16, 185, 129, 0.15); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
-    .badge-wait { background: rgba(245, 158, 11, 0.15); color: var(--warning); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
-    .badge-rej { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 3px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
+    .brand { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .nav-actions { display: flex; gap: 12px; align-items: center; }
+    .btn { padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-hover); color: var(--text); font-weight: 600; cursor: pointer; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { border-color: var(--primary); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-red { background: rgba(239, 68, 68, 0.15); border-color: var(--red); color: #fca5a5; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .login-box { max-width: 420px; margin: 80px auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
+    .login-box h2 { margin-bottom: 8px; }
+    .login-box p { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+    input, select { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: #090e1a; color: var(--text); font-size: 14px; margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .tab-btn { padding: 10px 18px; border-radius: 10px; border: 1px solid transparent; background: transparent; color: var(--muted); font-weight: 600; cursor: pointer; font-size: 14px; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .kpi-val { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+    .kpi-label { font-size: 13px; color: var(--muted); }
+    .section-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 20px; overflow-x: auto; }
+    .section-card h3 { margin-bottom: 16px; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .badge { padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .badge-pending { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+    .badge-approved { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+    .badge-rejected { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+    .bar-track { height: 8px; background: #090e1a; border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
+
 <header>
-  <div class="container nav">
-    <a href="index.html" class="logo">⚡ WordSprint Admin</a>
-    <a href="index.html" style="color:var(--muted); font-size:0.9rem;">← На главную</a>
+  <div class="brand">⚡ Lexora Admin <span id="ownerBadge" class="badge badge-approved hidden">OWNER</span></div>
+  <div class="nav-actions">
+    <a href="index.html" class="btn">← На главную</a>
+    <button id="refreshBtn" class="btn btn-primary hidden" onclick="loadAllDashboardData()">🔄 Обновить данные</button>
+    <button id="logoutBtn" class="btn btn-red hidden" onclick="handleAdminLogout()">Выйти</button>
   </div>
 </header>
 
-<main class="container" style="padding-bottom: 60px;">
-  <div id="adminLoginCard" class="card" style="max-width: 400px; margin: 60px auto;">
-    <h2>🔐 Вход для администратора</h2>
-    <label>Пароль администратора</label>
-    <input type="password" id="adminPassInput" placeholder="••••••••••••" onkeydown="if(event.key==='Enter') loginAdmin()">
-    <button class="btn" style="width:100%; margin-top:14px;" onclick="loginAdmin()">Войти</button>
+<div id="loginView" class="login-box">
+  <h2>🔐 Вход для владельца</h2>
+  <p>Доступ защищён серверной проверкой ролей Supabase RLS.</p>
+  <form onsubmit="handleAdminLogin(event)">
+    <label>Email администратора</label>
+    <input type="email" id="adminEmail" value="k07135586@gmail.com" required>
+    <label>Пароль</label>
+    <input type="password" id="adminPassword" placeholder="••••••••" required>
+    <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">Войти в панель управления</button>
+  </form>
+  <p id="loginError" style="color:var(--red); margin-top:12px;"></p>
+</div>
+<div id="dashboardView" class="container hidden">
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-val" id="kpiPartners">0</div><div class="kpi-label">Партнёров и школ</div></div>
+    <div class="kpi-card"><div class="kpi-val" id="kpiStudents">0</div><div class="kpi-label">Всего профилей учеников</div></div>
+    <div class="kpi-card"><div class="kpi-val" id="kpiLessons">0</div><div class="kpi-label">Создано уроков</div></div>
+    <div class="kpi-card"><div class="kpi-val" id="kpiCerts">0</div><div class="kpi-label">Выдано сертификатов</div></div>
   </div>
-  <div id="adminPanel" class="hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:26px; flex-wrap:wrap; gap:10px;">
-      <h1>Панель управления WordSprint</h1>
-      <button class="btn btn-ok" onclick="loadAllAdmin()">🔄 Обновить данные</button>
-    </div>
 
-    <div class="stats-grid">
-      <div class="stat-card"><div class="stat-num" id="stTeachers">0</div><div class="stat-lbl">Партнёров и школ</div></div>
-      <div class="stat-card"><div class="stat-num" id="stStudents">0</div><div class="stat-lbl">Активных учеников</div></div>
-      <div class="stat-card"><div class="stat-num" id="stLessons">0</div><div class="stat-lbl">Создано уроков</div></div>
-      <div class="stat-card"><div class="stat-num" id="stCerts">0</div><div class="stat-lbl">Выдано сертификатов</div></div>
-    </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tabApp', this)">📱 1. Приложение и режимы</button>
+    <button class="tab-btn" onclick="switchTab('tabWeb', this)">🌐 2. Сайт и скачивания</button>
+    <button class="tab-btn" onclick="switchTab('tabPartners', this)">🎓 3. Репетиторы и ученики</button>
+    <button class="tab-btn" onclick="switchTab('tabExams', this)">🏆 4. Экзамен, сертификаты и финансы</button>
+  </div>
 
-    <div class="card">
-      <h2>🎓 Заявки репетиторов и школ</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Дата и время</th><th>Имя / Школа / Код</th><th>Город / Уровень</th><th>Документы</th><th>Контакты</th><th>Статус</th><th>Действия</th></tr></thead>
-          <tbody id="teachersTable"></tbody>
-        </table>
-      </div>
+  <!-- РАЗДЕЛ 1: ПРИЛОЖЕНИЕ -->
+  <div id="tabApp" class="tab-panel active">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-val" id="statDau">0</div><div class="kpi-label">Активных сегодня (DAU)</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="statWau">0</div><div class="kpi-label">Активных за 7 дней (WAU)</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="statMau">0</div><div class="kpi-label">Активных за 30 дней (MAU)</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="statAndroidShare">0%</div><div class="kpi-label">Доля Android APK</div></div>
     </div>
-
-    <div class="card">
-      <h2>✨ Ключи подписки «Партнёр Плюс» (на 30 дней для Boosty)</h2>
-      <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px;">
-        <button class="btn btn-ok" onclick="generatePlusKey()">+ Сгенерировать новый ключ (P-000)</button>
-        <span id="newPlusKeyDisplay" style="font-family:monospace; font-size:1.1rem; font-weight:800; color:var(--accent);"></span>
-      </div>
-      <div id="plusKeysList" style="font-size:0.86rem; color:var(--muted);"></div>
-    </div>
-
-    <div class="card">
-      <h2>👥 Учебные группы</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Код</th><th>Название группы</th><th>Участников</th><th>Цель XP</th><th>Действия</th></tr></thead>
-          <tbody id="groupsAdminTable"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>🏆 Участники лидерборда и профили</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>ID</th><th>Никнейм</th><th>XP</th><th>Побед в дуэлях</th><th>Действия</th></tr></thead>
-          <tbody id="profilesAdminTable"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>📜 Выпуск сертификата CEFR</h2>
-      <div style="display:grid; grid-template-columns: 1.5fr 0.7fr 0.8fr 1fr auto; gap:10px; align-items:end;">
-        <div><label>Имя и фамилия</label><input type="text" id="certName" placeholder="Введите имя и фамилию"></div>
-        <div><label>Балл (10–160)</label><input type="number" id="certScore" value="125" min="10" max="160"></div>
-        <div><label>Уровень CEFR</label><select id="certLevel"><option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1" selected>C1</option><option value="C2">C2</option></select></div>
-        <div><label>Навыки (V,G,L,P)</label><input type="text" id="certSkills" value="130,120,125,125"></div>
-        <button class="btn btn-ok" onclick="issueCertificate()">Выдать</button>
-      </div>
-      <div id="certIssuedBox" style="margin-top:12px; display:none; padding:12px; background:rgba(16,185,129,0.12); border-radius:10px; color:var(--accent);"></div>
-    </div>
-
-    <div class="card">
-      <h2>📋 Реестр выданных сертификатов</h2>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>ID документа</th><th>Кандидат</th><th>Уровень и балл</th><th>Дата</th><th>Управление</th></tr></thead>
-          <tbody id="certsTable"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>💡 Идеи и пожелания от пользователей и партнёров</h2>
-      <div id="partnerIdeasAdminList" style="color:var(--muted); font-size:0.9rem;">Загрузка...</div>
+    <div class="grid-2">
+      <div class="section-card"><h3>📊 Популярность режимов обучения</h3><div id="modesChart">Нет данных за последние 30 дней</div></div>
+      <div class="section-card"><h3>📲 Версии приложения и уровни</h3><div id="versionsAndLevels">Загрузка...</div></div>
     </div>
   </div>
-</main>
+
+  <!-- РАЗДЕЛ 2: САЙТ -->
+  <div id="tabWeb" class="tab-panel">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-val" id="statRuStore">0</div><div class="kpi-label">Кликов «Скачать в RuStore»</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="statNashStore">0</div><div class="kpi-label">Кликов «Скачать в NashStore»</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="statApkDirect">0</div><div class="kpi-label">Прямых скачиваний APK</div></div>
+      <div class="kpi-card">
+        <div class="kpi-val" style="font-size:18px; margin-bottom:10px;">Яндекс.Метрика</div>
+        <a href="https://yandex.ru" target="_blank" class="btn btn-primary">Открыть отчёты ↗</a>
+      </div>
+    </div>
+    <div class="section-card">
+      <h3>🌐 Последние события трафика и кликов</h3>
+      <table><thead><tr><th>Время</th><th>Платформа</th><th>Событие</th><th>Детали</th></tr></thead><tbody id="webEventsTable"></tbody></table>
+    </div>
+  </div>
+      <div class="card">
+      <h3>📦 Массовый импорт пакета языка или экзамена (JSON)</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin:6px 0 10px;">
+        Вставьте JSON-пакет (<code>topics</code>, <code>vocabulary</code>, <code>stories</code>, <code>dialogues</code>, <code>official_exam_tasks</code>):
+      </p>
+      <textarea id="bulkJsonInput" rows="6" style="font-family:monospace; font-size:0.82rem;" placeholder='{"vocabulary": [...], "stories": [...]}'></textarea>
+      <div style="display:flex; gap:10px; align-items:center; margin-top:10px;">
+        <button class="btn btn-green" onclick="runBulkJsonImport()">🚀 Импортировать пакет в базу</button>
+        <span id="bulkImportStatus" style="font-size:0.84rem; color:var(--accent);"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💛 Спонсоры проекта (блок «Поддержали проект» в приложении)</h3>
+      <div style="display:flex; gap:8px; margin:10px 0;">
+        <input type="text" id="newSupporterName" placeholder="Имя или никнейм донатера">
+        <input type="text" id="newSupporterTier" value="Boosty ⚡" style="max-width:160px;">
+        <button class="btn btn-green" style="white-space:nowrap;" onclick="addSupporter()">➕ Добавить</button>
+      </div>
+      <div id="adminSupportersList" style="font-size:0.86rem; color:var(--muted);"></div>
+    </div>
+
+
+  <!-- РАЗДЕЛ 3: РЕПЕТИТОРЫ И УЧЕНИКИ -->
+  <div id="tabPartners" class="tab-panel">
+    <div class="section-card">
+      <h3>🎓 Очередь модерации репетиторов и школ</h3>
+      <table>
+        <thead><tr><th>Дата</th><th>Имя / Школа / Код</th><th>Формат и языки</th><th>Документы / Контакты</th><th>Статус</th><th>Действия</th></tr></thead>
+        <tbody id="partnersTable"></tbody>
+      </table>
+    </div>
+    <div class="grid-2">
+      <div class="section-card">
+        <h3>🏆 Топ учеников</h3>
+        <table><thead><tr><th>ID</th><th>Никнейм</th><th>XP</th><th>Побед</th></tr></thead><tbody id="studentsTable"></tbody></table>
+      </div>
+      <div class="section-card"><h3>💡 Идеи и пожелания</h3><div id="ideasList">Загрузка...</div></div>
+    </div>
+  </div>
+
+  <!-- РАЗДЕЛ 4: ЭКЗАМЕН, СЕРТИФИКАТЫ И ФИНАНСЫ -->
+  <div id="tabExams" class="tab-panel">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-val" id="statExamAttempts">0</div><div class="kpi-label">Сдано тестов и экзаменов</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="statAvgExamScore">0</div><div class="kpi-label">Средний балл (из 160)</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="statActivePlus">0</div><div class="kpi-label">Активных подписок ПЛЮС</div></div>
+      <div class="kpi-card"><div class="kpi-val" id="statRevenue">0 ₽</div><div class="kpi-label">Выручка по реестру</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="section-card">
+        <h3>📜 Выпуск сертификата CEFR</h3>
+        <form onsubmit="handleIssueCert(event)">
+          <label>Имя и фамилия кандидата</label>
+          <input type="text" id="certName" placeholder="Иван Иванов" required>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <div><label>Язык</label><select id="certLang"><option value="en">EN</option><option value="es">ES</option><option value="de">DE</option><option value="fr">FR</option></select></div>
+            <div><label>Балл (10–160)</label><input type="number" id="certScore" value="125" min="10" max="160" required></div>
+            <div><label>Уровень</label><select id="certLevel"><option>A1</option><option>A2</option><option>B1</option><option selected>B2</option><option>C1</option><option>C2</option></select></div>
+          </div>
+          <label>Навыки (V, G, L, P через запятую)</label>
+          <input type="text" id="certSkills" value="130, 120, 125, 125" required>
+          <label>ID профиля ученика (необязательно)</label>
+          <input type="text" id="certUserCode" placeholder="WSU-XXXX">
+          <button type="submit" class="btn btn-green" style="width:100%; justify-content:center;">Выдать сертификат</button>
+        </form>
+      </div>
+      <div class="section-card">
+        <h3>✨ Ключи подписки «Партнёр ПЛЮС» (Boosty)</h3>
+        <button class="btn btn-primary" style="margin-bottom:14px;" onclick="handleGeneratePlusKey()">+ Сгенерировать ключ (30 дней)</button>
+        <table><thead><tr><th>Ключ</th><th>Дней</th><th>Статус</th></tr></thead><tbody id="keysTable"></tbody></table>
+      </div>
+    </div>
+    <div class="section-card">
+      <h3>📋 Реестр выданных сертификатов</h3>
+      <table><thead><tr><th>ID документа</th><th>Кандидат</th><th>Язык / Уровень</th><th>Балл</th><th>Дата</th><th>Управление</th></tr></thead><tbody id="certsTable"></tbody></table>
+    </div>
+  </div>
+</div>
 <script>
-  function loginAdmin() {
-    const pass = document.getElementById('adminPassInput').value.trim();
-    if (pass !== WS_CONFIG.ADMIN_PASSWORD) return alert('Неверный пароль!');
-    document.getElementById('adminLoginCard').classList.add('hidden');
-    document.getElementById('adminPanel').classList.remove('hidden');
-    loadAllAdmin();
+  const sb = window.Lexora.sb;
+  window.addEventListener('DOMContentLoaded', checkOwnerSession);
+
+  async function checkOwnerSession() {
+    const bundle = await window.Lexora.Auth.getCurrentUserBundle();
+    if (bundle && bundle.roles.includes('owner')) {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('dashboardView').classList.remove('hidden');
+      document.getElementById('ownerBadge').classList.remove('hidden');
+      document.getElementById('refreshBtn').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      await loadAllDashboardData();
+    } else if (bundle) {
+      document.getElementById('loginError').textContent = 'Нет прав владельца (owner).';
+      await window.Lexora.Auth.signOut();
+    }
   }
 
-  async function loadAllAdmin() {
+  async function handleAdminLogin(e) {
+    e.preventDefault();
+    const errEl = document.getElementById('loginError');
+    errEl.textContent = 'Проверка прав...';
     try {
-      const [teachers, students, lessons, certs, groups, profiles, keys, ideas] = await Promise.all([
-        sbFetch('teachers', { query: 'order=created_at.desc' }),
-        sbFetch('teacher_students', { query: 'select=id,teacher_code' }),
-        sbFetch('lessons', { query: 'select=id' }),
-        sbFetch('certificates', { query: 'order=issued_at.desc' }),
-        sbFetch('groups', { query: 'order=created_at.desc' }),
-        sbFetch('profiles', { query: 'order=xp.desc&limit=50' }),
-        sbFetch('plus_keys', { query: 'order=created_at.desc&limit=20' }),
-        sbFetch('partner_ideas', { query: 'order=created_at.desc' })
-      ]);
-
-      const validCodes = new Set((teachers || []).map(t => t.code));
-      const activeStudentsCount = (students || []).filter(s => validCodes.has(s.teacher_code)).length;
-
-      document.getElementById('stTeachers').textContent = (teachers || []).length;
-      document.getElementById('stStudents').textContent = activeStudentsCount;
-      document.getElementById('stLessons').textContent = (lessons || []).length;
-      document.getElementById('stCerts').textContent = (certs || []).length;
-
-      const tBody = document.getElementById('teachersTable');
-      tBody.innerHTML = (teachers || []).length ? teachers.map(t => {
-        const dt = t.created_at ? new Date(t.created_at).toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '—';
-        const isApproved = t.status === 'approved' || t.verified === true;
-        const isRejected = t.status === 'rejected';
-        const plusActive = t.plus_until ? new Date(t.plus_until) > new Date() : t.is_plus === true;
-
-        let stHtml = '<span class="badge-wait">⏳ На проверке</span>';
-        if (isApproved) stHtml = '<span class="badge-ok">✅ Одобрен</span>';
-        else if (isRejected) stHtml = '<span class="badge-rej">❌ Отклонена</span>';
-
-        const approveBtn = !isApproved ? `<button class="btn btn-sm btn-ok" onclick="setTeacherStatus('${t.id}', 'approved')">Одобрить</button>` : '';
-        const rejectBtn = !isRejected ? `<button class="btn btn-sm btn-warn" onclick="setTeacherStatus('${t.id}', 'rejected')">Отклонить</button>` : '';
-
-        return `
-          <tr>
-            <td style="color:var(--muted); font-size:0.82rem; white-space:nowrap;">${dt}</td>
-            <td><b>${t.name}</b><br><span style="font-family:monospace; color:#34d399;">${t.code}</span></td>
-            <td>${t.city_format || '—'}<br><small style="color:var(--muted);">${t.level || ''}</small></td>
-            <td style="max-width:210px; word-break:break-all;">${t.proof_url || '—'}</td>
-            <td>${t.telegram || '—'}<br><small style="color:#a5b4fc;">${t.email || ''}</small></td>
-            <td>${stHtml}<br><small style="color:#fbbf24;">${plusActive ? '✨ Плюс активен' : ''}</small></td>
-            <td style="display:flex; gap:5px; flex-wrap:wrap;">
-              ${approveBtn}
-              ${rejectBtn}
-              <button class="btn btn-sm" onclick="togglePlusAdmin('${t.id}', ${plusActive})">${plusActive ? 'Снять Плюс' : '✨ +30 дн. Плюс'}</button>
-              <button class="btn btn-sm btn-del" onclick="deleteTeacher('${t.id}', '${t.code}')">Удалить</button>
-            </td>
-          </tr>
-        `;
-      }).join('') : '<tr><td colspan="7" style="color:var(--muted); text-align:center;">Заявок пока нет</td></tr>';
-
-      const kBox = document.getElementById('plusKeysList');
-      kBox.innerHTML = (keys || []).length ? keys.map(k =>
-        `<span style="display:inline-block; background:var(--input-bg); border:1px solid var(--border); padding:4px 10px; border-radius:7px; margin:3px; font-family:monospace;"><b>${k.key_code}</b> — ${k.used_by ? 'использован (' + k.used_by + ')' : '<span style="color:var(--accent);">свободен</span>'}</span>`
-      ).join('') : 'Ключей пока нет.';
-      const gBody = document.getElementById('groupsAdminTable');
-      gBody.innerHTML = (groups || []).length ? groups.map(g => `
-        <tr>
-          <td><b style="font-family:monospace; color:#34d399;">${g.code}</b></td>
-          <td><b>${g.title}</b></td>
-          <td>${Array.isArray(g.members) ? g.members.length : 0} чел.</td>
-          <td>${g.weekly_goal} XP</td>
-          <td><button class="btn btn-sm btn-del" onclick="deleteGroupAdmin('${g.id}', '${g.title.replace(/'/g, "\\'")}')">Удалить</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="5" style="color:var(--muted); text-align:center;">Групп пока нет</td></tr>';
-
-      const pBody = document.getElementById('profilesAdminTable');
-      pBody.innerHTML = (profiles || []).length ? profiles.map(p => `
-        <tr>
-          <td><span style="font-family:monospace;">${p.user_id}</span></td>
-          <td><b>${p.nickname}</b></td>
-          <td>${p.xp || 0} XP</td>
-          <td>${p.duel_wins || 0}</td>
-          <td><button class="btn btn-sm btn-del" onclick="deleteProfileAdmin('${p.user_id}', '${p.nickname.replace(/'/g, "\\'")}')">Удалить</button></td>
-        </tr>
-      `).join('') : '<tr><td colspan="5" style="color:var(--muted); text-align:center;">Профилей пока нет</td></tr>';
-
-      const cBody = document.getElementById('certsTable');
-      cBody.innerHTML = (certs || []).length ? certs.map(c => {
-        const base = WS_CONFIG.SITE_URL.replace(/\/$/, '');
-        const verifyUrl = `${base}/index.html?cert=${c.id}#verify`;
-        return `
-          <tr>
-            <td><b style="font-family:monospace;">${c.id}</b></td>
-            <td>${c.full_name}</td>
-            <td><span class="badge-ok">${c.cefr_level} • ${c.score}/160</span></td>
-            <td style="color:var(--muted);">${c.issued_at}</td>
-            <td style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button class="btn btn-sm" onclick="navigator.clipboard.writeText('${verifyUrl}'); alert('Ссылка для QR скопирована!')">🔗 URL</button>
-              <button class="btn btn-sm btn-del" onclick="deleteCertificate('${c.id}')">Удалить</button>
-            </td>
-          </tr>
-        `;
-      }).join('') : '<tr><td colspan="5" style="color:var(--muted); text-align:center;">Сертификатов нет</td></tr>';
-
-      const ideasBox = document.getElementById('partnerIdeasAdminList');
-      ideasBox.innerHTML = (ideas || []).length ? ideas.map(i => `
-        <div style="padding:10px 14px; background:var(--input-bg); border:1px solid var(--border); border-radius:10px; margin-bottom:8px;">
-          <div style="font-size:0.82rem; color:#a5b4fc; margin-bottom:4px;"><b>${i.teacher_name}</b> (${i.teacher_code}) • ${new Date(i.created_at).toLocaleDateString('ru-RU')}</div>
-          <div style="color:var(--text);">${i.idea_text}</div>
-        </div>
-      `).join('') : 'Пока нет новых предложений.';
-    } catch (e) { alert('Ошибка загрузки: ' + e.message); }
-  }
-  async function generatePlusKey() {
-    const key_code = `P-${Math.floor(100 + Math.random() * 900)}`;
-    await sbFetch('plus_keys', { method: 'POST', body: { key_code, days: 30 } });
-    navigator.clipboard.writeText(key_code);
-    document.getElementById('newPlusKeyDisplay').textContent = `Создан и скопирован: ${key_code}`;
-    loadAllAdmin();
-  }
-
-  async function togglePlusAdmin(id, currentlyActive) {
-    if (currentlyActive) {
-      await sbFetch('teachers', { method: 'PATCH', query: `id=eq.${id}`, body: { is_plus: false, plus_until: null } });
-    } else {
-      const d = new Date(); d.setDate(d.getDate() + 30);
-      await sbFetch('teachers', { method: 'PATCH', query: `id=eq.${id}`, body: { is_plus: true, plus_until: d.toISOString() } });
+      await window.Lexora.Auth.signIn(document.getElementById('adminEmail').value.trim(), document.getElementById('adminPassword').value);
+      await checkOwnerSession();
+    } catch (err) {
+      errEl.textContent = 'Ошибка входа: ' + err.message;
     }
-    loadAllAdmin();
   }
 
-  async function setTeacherStatus(id, newStatus) {
-    const isApproved = newStatus === 'approved';
-    const updated = await sbFetch('teachers', { method: 'PATCH', query: `id=eq.${id}`, body: { verified: isApproved, status: newStatus } });
-    const t = sbFirst(updated);
-    if (t && t.email) {
-      const subj = encodeURIComponent(isApproved ? 'WordSprint — Ваша заявка одобрена!' : 'WordSprint — Результат проверки заявки');
-      const body = encodeURIComponent(isApproved
-        ? `Здравствуйте, ${t.name}!\n\nВаша заявка одобрена. Ваш код входа в кабинет: ${t.code}\nСсылка: ${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/teachers.html`
-        : `Здравствуйте, ${t.name}!\n\nК сожалению, ваша заявка (${t.code}) не была одобрена по следующей причине:\n[Укажите причину отказа]\n\nВы можете исправить данные и подать заявку повторно.`);
-      window.open(`mailto:${t.email}?subject=${subj}&body=${body}`, '_blank');
-    }
-    loadAllAdmin();
+  async function handleAdminLogout() {
+    await window.Lexora.Auth.signOut();
+    location.reload();
   }
 
-  async function deleteTeacher(id, code) {
-    if (!confirm('Удалить эту запись вместе со всеми её учениками и уроками?')) return;
-    await Promise.all([
-      sbFetch('teacher_students', { method: 'DELETE', query: `teacher_code=eq.${encodeURIComponent(code)}` }),
-      sbFetch('lessons', { method: 'DELETE', query: `teacher_code=eq.${encodeURIComponent(code)}` }),
-      sbFetch('student_awards', { method: 'DELETE', query: `teacher_code=eq.${encodeURIComponent(code)}` }),
-      sbFetch('teacher_reviews', { method: 'DELETE', query: `teacher_code=eq.${encodeURIComponent(code)}` })
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  async function loadAllDashboardData() {
+    const since = new Date(Date.now() - 30 * 86400000).toISOString();
+    const [newTeachers, oldTeachers, newProfiles, oldProfiles, lessons, certs, keys, ideas, examAttempts, payments, analytics] = await Promise.all([
+      sb.from('teacher_profiles').select('*, user_profiles(username, display_name, public_code)').order('created_at', { ascending: false }),
+      sb.from('teachers').select('*').order('created_at', { ascending: false }),
+      sb.from('user_profiles').select('*').order('total_xp', { ascending: false }).limit(20),
+      sb.from('profiles').select('*').order('xp', { ascending: false }).limit(20),
+      sb.from('lessons').select('id', { count: 'exact', head: true }),
+      sb.from('certificates').select('*').order('issued_at', { ascending: false }),
+      sb.from('plus_keys').select('*').order('created_at', { ascending: false }).limit(20),
+      sb.from('partner_ideas').select('*').order('created_at', { ascending: false }).limit(15),
+      sb.from('exam_attempts').select('*').order('created_at', { ascending: false }),
+      sb.from('subscription_payments').select('*'),
+      sb.from('app_analytics').select('*').gte('created_at', since).order('created_at', { ascending: false }).limit(2000)
     ]);
-    await sbFetch('teachers', { method: 'DELETE', query: `id=eq.${id}` });
-    loadAllAdmin();
+
+    document.getElementById('kpiPartners').textContent = (newTeachers.data?.length || 0) + (oldTeachers.data?.length || 0);
+    document.getElementById('kpiStudents').textContent = (newProfiles.data?.length || 0) + (oldProfiles.data?.length || 0);
+    document.getElementById('kpiLessons').textContent = lessons.count || 0;
+    document.getElementById('kpiCerts').textContent = certs.data?.length || 0;
+
+    renderAnalyticsSection(analytics.data || []);
+        await loadAdminSupporters();
+
+    renderPartnersSection(newTeachers.data || [], oldTeachers.data || [], newProfiles.data || [], oldProfiles.data || [], ideas.data || []);
+    renderExamsAndFinance(examAttempts.data || [], certs.data || [], keys.data || [], payments.data || [], newTeachers.data || []);
+  }
+  function renderAnalyticsSection(events) {
+    const now = Date.now();
+    const dau = new Set(), wau = new Set(), mau = new Set();
+    let androidCnt = 0, ruStore = 0, nashStore = 0, apkDirect = 0;
+    const modes = {}, versions = {};
+
+    for (const ev of events) {
+      const age = now - new Date(ev.created_at).getTime();
+      const k = ev.user_id || ev.device_id;
+      if (k) {
+        mau.add(k);
+        if (age <= 7 * 86400000) wau.add(k);
+        if (age <= 86400000) dau.add(k);
+      }
+      if (ev.platform === 'android') {
+        androidCnt++;
+        const v = ev.app_version || '2.0.0';
+        versions[v] = (versions[v] || 0) + 1;
+      }
+      if (ev.event_name === 'mode_start' && ev.event_meta?.mode) {
+        modes[ev.event_meta.mode] = (modes[ev.event_meta.mode] || 0) + 1;
+      }
+      if (ev.event_name === 'apk_download_click') {
+        const s = ev.event_meta?.store;
+        if (s === 'rustore') ruStore++;
+        else if (s === 'nashstore') nashStore++;
+        else apkDirect++;
+      }
+    }
+
+    document.getElementById('statDau').textContent = dau.size;
+    document.getElementById('statWau').textContent = wau.size;
+    document.getElementById('statMau').textContent = mau.size;
+    document.getElementById('statAndroidShare').textContent = events.length ? Math.round((androidCnt / events.length) * 100) + '%' : '0%';
+    document.getElementById('statRuStore').textContent = ruStore;
+    document.getElementById('statNashStore').textContent = nashStore;
+    document.getElementById('statApkDirect').textContent = apkDirect;
+
+    const mEntries = Object.entries(modes).sort((a, b) => b[1] - a[1]);
+    if (mEntries.length) {
+      const maxM = mEntries[0][1];
+      document.getElementById('modesChart').innerHTML = mEntries.map(([n, c]) =>
+        `<div class="bar-row"><div class="bar-head"><span>${n}</span><b>${c}</b></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((c / maxM) * 100)}%"></div></div></div>`
+      ).join('');
+    }
+
+    const vEntries = Object.entries(versions);
+    document.getElementById('versionsAndLevels').innerHTML = vEntries.length
+      ? vEntries.map(([v, c]) => `<p>Версия <b>${v}</b>: ${c} событий</p>`).join('')
+      : '<p style="color:var(--muted)">События из APK появятся после обновления сборки.</p>';
+
+    document.getElementById('webEventsTable').innerHTML = events.slice(0, 15).map(ev =>
+      `<tr><td>${new Date(ev.created_at).toLocaleString('ru-RU')}</td><td>${ev.platform}</td><td><b>${ev.event_name}</b></td><td>${JSON.stringify(ev.event_meta)}</td></tr>`
+    ).join('') || '<tr><td colspan="4">Событий пока нет</td></tr>';
   }
 
-  async function deleteGroupAdmin(id, title) {
-    if (!confirm(`Удалить группу «${title}»?`)) return;
-    await sbFetch('groups', { method: 'DELETE', query: `id=eq.${id}` });
-    loadAllAdmin();
+    function renderPartnersSection(newT, oldT, newP, oldP, ideas) {
+    const rows = [
+      ...newT.map(t => {
+        const cls = t.verification_status === 'approved' ? 'badge-approved' : t.verification_status === 'rejected' ? 'badge-rejected' : 'badge-pending';
+        return `<tr><td>${new Date(t.created_at).toLocaleDateString('ru-RU')}</td><td><b>${t.display_title || t.user_profiles?.display_name || 'Без имени'}</b><br><small>${t.partner_code || t.user_profiles?.public_code || ''}</small></td><td>${t.city_format || '—'}<br><small>${(t.subjects || []).join(', ')}</small></td><td>${t.proof_url ? `<a href="${t.proof_url}" target="_blank" style="color:#60a5fa">Документ ↗</a>` : '—'}<br><small>${t.contact_link || ''}</small></td><td><span class="badge ${cls}">${t.verification_status}</span></td><td><button class="btn btn-green" style="padding:5px 9px" onclick="moderatePartner('${t.user_id}','approved')">✅</button> <button class="btn btn-red" style="padding:5px 9px" onclick="moderatePartner('${t.user_id}','rejected')">❌</button> <button class="btn btn-red" style="padding:5px 9px" onclick="deletePartner('teacher_profiles','user_id','${t.user_id}')">🗑️</button></td></tr>`;
+      }),
+      ...oldT.map(ot => `<tr style="opacity:0.8"><td>${new Date(ot.created_at).toLocaleDateString('ru-RU')}</td><td><b>${ot.name}</b> <small>(Архив)</small><br><small>${ot.code}</small></td><td>${ot.city_format || '—'}</td><td>${ot.telegram || ot.email || '—'}</td><td><span class="badge badge-approved">${ot.status || 'legacy'}</span></td><td><button class="btn btn-red" style="padding:5px 9px" onclick="deletePartner('teachers','code','${ot.code}')">🗑️ Удалить</button></td></tr>`)
+    ];
+    document.getElementById('partnersTable').innerHTML = rows.join('') || '<tr><td colspan="6">Заявок пока нет</td></tr>';
+
+    document.getElementById('studentsTable').innerHTML = [
+      ...newP.map(p => `<tr><td>${p.public_code || '—'}</td><td><b>${p.display_name || p.username}</b></td><td>${p.total_xp} XP</td><td>${p.duel_wins}</td></tr>`),
+      ...oldP.map(p => `<tr style="opacity:0.75"><td>${p.user_id}</td><td>${p.nickname} <small>(старый)</small></td><td>${p.xp} XP</td><td>${p.duel_wins}</td></tr>`)
+    ].slice(0, 20).join('');
+
+    document.getElementById('ideasList').innerHTML = ideas.map(i => `
+      <div style="padding:10px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <div><b>${i.teacher_name}</b>: <span style="color:var(--muted)">${i.idea_text}</span></div>
+        <button class="btn btn-red" style="padding:4px 8px" onclick="deleteIdea('${i.id}')">🗑️</button>
+      </div>`).join('') || 'Идей пока нет';
   }
 
-  async function deleteProfileAdmin(userId, nick) {
-    if (!confirm(`Удалить профиль ${nick} (${userId}) из лидерборда?`)) return;
-    await sbFetch('profiles', { method: 'DELETE', query: `user_id=eq.${encodeURIComponent(userId)}` });
-    loadAllAdmin();
+  async function deletePartner(table, col, val) {
+    if (!confirm('Точно удалить этого партнёра / школу из базы?')) return;
+    const { error } = await sb.from(table).delete().eq(col, val);
+    if (error) return alert('Ошибка удаления: ' + error.message);
+    loadAllDashboardData();
   }
 
-  async function deleteCertificate(id) {
-    if (!confirm(`Удалить сертификат ${id}?`)) return;
-    await sbFetch('certificates', { method: 'DELETE', query: `id=eq.${encodeURIComponent(id)}` });
-    loadAllAdmin();
+  async function deleteIdea(id) {
+    if (!confirm('Удалить эту идею?')) return;
+    const { error } = await sb.from('partner_ideas').delete().eq('id', id);
+    if (error) return alert('Ошибка: ' + error.message);
+    loadAllDashboardData();
   }
 
-  async function issueCertificate() {
-    const full_name = document.getElementById('certName').value.trim();
-    const score = parseInt(document.getElementById('certScore').value, 10);
-    const cefr_level = document.getElementById('certLevel').value;
-    const nums = document.getElementById('certSkills').value.split(',').map(n => parseInt(n.trim(), 10) || score);
-    if (!full_name) return alert('Введите имя кандидата!');
 
-    const id = `WS-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    const skills = { vocabulary: nums.at(0), grammar: nums.at(1), listening: nums.at(2), production: nums.at(3) };
-    await sbFetch('certificates', { method: 'POST', body: { id, full_name, score, cefr_level, skills } });
-    const verifyUrl = `${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/index.html?cert=${id}#verify`;
-    const box = document.getElementById('certIssuedBox');
-    box.style.display = 'block';
-    box.innerHTML = `✅ Сертификат <b>${id}</b> выписан! Ссылка для QR: <br><code>${verifyUrl}</code>`;
-    loadAllAdmin();
+  function renderExamsAndFinance(attempts, certs, keys, payments, teachers) {
+    document.getElementById('statExamAttempts').textContent = attempts.length;
+    document.getElementById('statAvgExamScore').textContent = attempts.length ? Math.round(attempts.reduce((s, a) => s + a.overall_score, 0) / attempts.length) : 0;
+    document.getElementById('statActivePlus').textContent = teachers.filter(t => t.is_plus).length;
+    document.getElementById('statRevenue').textContent = payments.filter(p => p.status === 'paid').reduce((s, p) => s + Number(p.amount || 0), 0) + ' ₽';
+
+    document.getElementById('keysTable').innerHTML = keys.map(k => `<tr><td><code>${k.key_code}</code></td><td>${k.days} дн.</td><td>${k.used_by ? '<span class="badge badge-rejected">Использован</span>' : '<span class="badge badge-approved">Свободен</span>'}</td></tr>`).join('');
+    document.getElementById('certsTable').innerHTML = certs.map(c => `<tr><td><b>${c.id}</b></td><td>${c.full_name}</td><td>${(c.target_lang || 'en').toUpperCase()} — <b>${c.cefr_level}</b></td><td>${c.score} / 160</td><td>${c.issued_at || ''}</td><td><button class="btn btn-red" style="padding:4px 10px" onclick="deleteCert('${c.id}')">Аннулировать</button></td></tr>`).join('') || '<tr><td colspan="6">Сертификатов пока нет</td></tr>';
   }
+
+  async function moderatePartner(userId, status) {
+    if (!confirm(`Установить статус "${status}"?`)) return;
+    const { data, error } = await sb.rpc('review_teacher_application', { p_teacher_id: userId, p_status: status });
+    if (error) return alert('Ошибка: ' + error.message);
+    alert('Готово: ' + data);
+    loadAllDashboardData();
+  }
+
+  async function handleGeneratePlusKey() {
+    const { data, error } = await sb.rpc('admin_generate_plus_key', { p_days: 30 });
+    if (error) return alert('Ошибка: ' + error.message);
+    alert('Ключ создан:\n' + data);
+    loadAllDashboardData();
+  }
+
+  async function handleIssueCert(e) {
+    e.preventDefault();
+    const s = document.getElementById('certSkills').value.split(',').map(n => Number(n.trim()) || 0);
+    const { data, error } = await sb.rpc('issue_cefr_certificate', {
+      p_full_name: document.getElementById('certName').value,
+      p_score: Number(document.getElementById('certScore').value),
+      p_cefr_level: document.getElementById('certLevel').value,
+            p_skills: { V: s[0] || 0, G: s[1] || 0, L: s[2] || 0, P: s[3] || 0 },
+
+      p_target_lang: document.getElementById('certLang').value,
+      p_user_public_code: document.getElementById('certUserCode').value.trim() || null
+    });
+    if (error) return alert('Ошибка: ' + error.message);
+    alert('Сертификат выпущен! ID: ' + data);
+    e.target.reset();
+    loadAllDashboardData();
+  }
+
+  async function deleteCert(certId) {
+    if (!confirm(`Аннулировать ${certId}?`)) return;
+    const { error } = await sb.from('certificates').delete().eq('id', certId);
+    if (error) return alert('Ошибка: ' + error.message);
+    loadAllDashboardData();
+  }
+     async function runBulkJsonImport() {
+    const raw = document.getElementById('bulkJsonInput').value.trim();
+    const status = document.getElementById('bulkImportStatus');
+    if (!raw) return alert('Вставьте JSON-пакет!');
+    let pkg;
+    try { pkg = JSON.parse(raw); } catch (e) { return alert('Ошибка JSON: ' + e.message); }
+
+    status.textContent = '⏳ Загрузка...';
+    const { data, error } = await sb.rpc('bulk_import_lexora_pack', { p_pack: pkg });
+    if (error) {
+      status.textContent = '';
+      return alert('Ошибка импорта: ' + error.message);
+    }
+
+    document.getElementById('bulkJsonInput').value = '';
+    status.textContent = `✅ Загружено: тем ${data.topics}, слов ${data.vocabulary}, рассказов ${data.stories}, диалогов ${data.dialogues}, экзамен ${data.exam}!`;
+    loadAllDashboardData();
+  }
+ы
+
+  async function loadAdminSupporters() {
+    const { data } = await sb.from('supporters').select('*').order('created_at', { ascending: false });
+    const box = document.getElementById('adminSupportersList');
+    if (!box) return;
+    box.innerHTML = (data || []).map(s => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid var(--border);">
+        <span>💛 <b>${s.display_name}</b> (${s.tier_badge})</span>
+        <button class="btn btn-red" style="padding:3px 8px;" onclick="deleteSupporter('${s.id}')">🗑️</button>
+      </div>`).join('') || 'Список пуст';
+  }
+
+  async function addSupporter() {
+    const display_name = document.getElementById('newSupporterName').value.trim();
+    const tier_badge = document.getElementById('newSupporterTier').value.trim() || 'Boosty ⚡';
+    if (!display_name) return alert('Введите имя!');
+    const { error } = await sb.from('supporters').insert({ display_name, tier_badge });
+    if (error) return alert(error.message);
+    document.getElementById('newSupporterName').value = '';
+    loadAdminSupporters();
+  }
+
+  async function deleteSupporter(id) {
+    await sb.from('supporters').delete().eq('id', id);
+    loadAdminSupporters();
+  }
+
 </script>
 </body>
 </html>

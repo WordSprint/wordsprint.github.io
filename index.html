@@ -1,20 +1,15 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
- 
-
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WordSprint — языки это просто | Тренажёр английского и экзамен CEFR</title>
+  <title>Lexora — языки это просто | Тренажёр языков и экзамен CEFR</title>
   <meta name="yandex-verification" content="b0f2843b8db090bf" />
-
-  <meta name="description" content="WordSprint — бесплатный тренажёр английских слов от A1 до C2, веб-дуэли, учебные группы, проверка уровня CEFR и занятия с репетиторами.">
-<meta name="keywords" content="WordSprint, учить английские слова, тренажёр английского, дуэли по английскому, проверка уровня CEFR, репетиторы английского">
-
+  <meta name="description" content="Lexora — бесплатный тренажёр иностранных языков от A1 до C2, веб-дуэли, учебные группы, проверка уровня CEFR и занятия с репетиторами.">
   <link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="favicon.png">
-
-  <script src="config.js"></script>
+  <link rel="apple-touch-icon" href="favicon.png">
+  <script src="lexora-core.js"></script>
+  <script src="lexora-ui.js"></script>
   <style>
     :root {
       --bg: #0b0f19; --card: #131a2a; --input-bg: #0d1322; --border: #232d45;
@@ -97,19 +92,22 @@
   </style>
 </head>
 <body>
-
 <header>
   <div class="container nav">
-    <a href="index.html" class="logo">⚡ WordSprint</a>
+    <a href="index.html" class="logo">⚡ Lexora</a>
     <nav class="nav-links">
       <a href="index.html" class="active">Главная</a>
       <a href="profile.html" id="navProfileLink">Мой профиль</a>
       <a href="teachers.html">Кабинет преподавателя</a>
       <a href="groups.html">Группы</a>
       <a href="duel.html">Веб-дуэль</a>
+      <div id="lexoraLangBar"></div>
       <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Сменить тему">☀️</button>
     </nav>
-    <button class="btn btn-sm" onclick="openModal('downloadModal')">📱 Скачать</button>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="btn btn-sm btn-secondary" onclick="openModal('downloadModal')">📱 Скачать</button>
+      <div id="lexoraAuthBar"></div>
+    </div>
   </div>
 </header>
 
@@ -117,7 +115,7 @@
   <div class="hero">
     <div>
       <span class="pill">100% офлайн • Без рекламы и платных барьеров</span>
-      <h1>Учите английский легко и подтверждайте свой уровень</h1>
+      <h1 id="heroTitle">Учите языки легко и подтверждайте свой уровень</h1>
       <p class="hero-sub">Более 2 005 слов от A1 до C2 с озвучкой, проверка произношения микрофоном, интерактивные рассказы с диалогами и независимое тестирование по шкале CEFR.</p>
       <div class="hero-btns">
         <button class="btn" onclick="openModal('downloadModal')">📱 Скачать приложение</button>
@@ -132,14 +130,14 @@
         <button class="d-tab" id="tabStory" onclick="switchDemoTab('story')">📖 Рассказ по клику</button>
         <button class="d-tab" id="tabWotd" onclick="switchDemoTab('wotd')">📅 Слово дня</button>
       </div>
-
       <div id="paneTest" class="demo-box">
         <div id="adaptiveTestActive">
           <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--muted); margin-bottom:8px;">
-            <span>Вопрос <b id="atStep">1</b> / 10</span>
-            <span>Уровень вопроса: <b id="atLevelBadge" style="color:var(--primary);">B1</b></span>
+            <span>Вопрос <b id="atStep">1</b> / <b id="atTotal">12</b></span>
+            <span>Уровень: <b id="atLevelBadge" style="color:var(--primary);">B1</b></span>
           </div>
-          <div id="atWord" style="font-size:1.65rem; font-weight:800; text-align:center; margin:6px 0;">reliable</div>
+          <div id="atPrompt" style="font-size:0.82rem; color:var(--muted); text-align:center;">Загрузка словаря...</div>
+          <div id="atWord" style="font-size:1.55rem; font-weight:800; text-align:center; margin:6px 0;">...</div>
           <div id="atOptions"></div>
         </div>
         <div id="adaptiveTestResult" class="hidden" style="text-align:center;">
@@ -154,7 +152,10 @@
       </div>
 
       <div id="paneStory" class="demo-box hidden">
-        <div style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">Нажмите на любое слово в рассказе, чтобы увидеть перевод:</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="font-size:0.82rem; color:var(--muted);" id="storyTitleLabel">Нажмите на любое слово:</span>
+          <button class="btn btn-secondary btn-sm" onclick="renderStory()">🔄 Другой</button>
+        </div>
         <div id="storyContainer" style="line-height:1.9; font-size:1.02rem;"></div>
         <div id="storyTipBox" style="margin-top:10px; padding:8px 12px; border-radius:9px; background:rgba(99,102,241,0.15); color:var(--primary); font-weight:600; font-size:0.88rem;">
           💡 Нажмите на любое слово выше
@@ -162,7 +163,7 @@
       </div>
 
       <div id="paneWotd" class="demo-box hidden" style="text-align:center;">
-        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:4px;" id="wotdDateLabel">Слово дня</div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:4px;">Слово дня</div>
         <div id="wotdEn" style="font-size:1.75rem; font-weight:800;">resilient</div>
         <div id="wotdTr" style="color:var(--muted); font-size:0.88rem; margin:2px 0 8px;">[rɪˈzɪliənt] • C1</div>
         <div id="wotdRu" style="font-weight:700; color:var(--accent); font-size:1.05rem; margin-bottom:8px;">стойкий, быстро восстанавливающийся</div>
@@ -174,13 +175,12 @@
       </div>
     </div>
   </div>
-  <!-- Глобальный Лидерборд -->
   <section id="leaderboard">
-    <h2 class="sec-title">Лидерборд WordSprint</h2>
+    <h2 class="sec-title">Лидерборд Lexora</h2>
     <p class="sec-sub">Соревнуйтесь в дуэлях, копите опыт в приложении и бросайте вызов лучшим игрокам</p>
     <div class="lb-tabs">
       <button class="lb-tab active" id="lbTabDuels" onclick="switchLeaderboard('duels')">⚡ Дуэлянты</button>
-      <button class="lb-tab" id="lbTabXp" onclick="switchLeaderboard('xp')">🏆 Лига опыта (App)</button>
+      <button class="lb-tab" id="lbTabXp" onclick="switchLeaderboard('xp')">🏆 Лига опыта</button>
       <button class="lb-tab" id="lbTabTeams" onclick="switchLeaderboard('teams')">👥 Лучшие команды</button>
     </div>
     <div style="overflow-x:auto;">
@@ -192,13 +192,12 @@
     <div id="myRankBanner" class="hidden" style="margin-top:12px; text-align:center; font-size:0.9rem; color:var(--primary); font-weight:600;"></div>
   </section>
 
-  <!-- Шкала CEFR -->
   <section id="cefr">
     <h2 class="sec-title">Экзамен и шкала CEFR</h2>
-    <p class="sec-sub">Таблица соответствия баллов WordSprint уровням владения языком и международным стандартам</p>
+    <p class="sec-sub">Таблица соответствия баллов Lexora уровням владения языком и международным стандартам</p>
     <div style="overflow-x:auto;">
       <table>
-        <thead><tr><th>Балл WordSprint</th><th>Уровень CEFR</th><th>Описание владения языком</th><th>Ориентир IELTS / TOEFL</th></tr></thead>
+        <thead><tr><th>Балл Lexora</th><th>Уровень CEFR</th><th>Описание владения языком</th><th>Ориентир IELTS / TOEFL</th></tr></thead>
         <tbody>
           <tr><td><b>10 – 30</b></td><td><b>A1 (Beginner)</b></td><td>Понимание базовых слов и простых бытовых фраз</td><td>—</td></tr>
           <tr><td><b>35 – 55</b></td><td><b>A2 (Elementary)</b></td><td>Общение на знакомые повседневные темы и чтение коротких текстов</td><td>IELTS ~3.0 – 3.5</td></tr>
@@ -210,25 +209,22 @@
       </table>
     </div>
   </section>
-
-  <!-- Проверка сертификата -->
   <section id="verify">
     <h2 class="sec-title">Проверка подлинности сертификата</h2>
-    <p class="sec-sub">Введите уникальный номер сертификата WordSprint или отсканируйте QR-код на документе</p>
+    <p class="sec-sub">Введите уникальный номер сертификата Lexora или отсканируйте QR-код на документе</p>
     <div class="verify-box">
       <div class="verify-row">
-        <input type="text" id="certInput" value="WS-2026-8492" placeholder="WS-2026-XXXX" style="text-transform:uppercase; font-family:monospace; font-weight:700;">
+        <input type="text" id="certInput" value="LX-2026-8492" placeholder="LX-2026-XXXX" style="text-transform:uppercase; font-family:monospace; font-weight:700;">
         <button class="btn" style="width:auto;" onclick="verifyCertificate()">Проверить</button>
       </div>
-      <div style="font-size:0.84rem; color:var(--muted); margin-top:8px;">Тестовый номер для проверки: <b>WS-2026-8492</b></div>
+      <div style="font-size:0.84rem; color:var(--muted); margin-top:8px;">Пример номера: <b>LX-2026-8492</b> или <b>WS-2026-8492</b></div>
       <div id="certResultBox" class="cert-valid"></div>
     </div>
   </section>
-  <!-- Каталог репетиторов и школ -->
+
   <section id="partners">
     <h2 class="sec-title">Репетиторы, школы и ученики</h2>
     <p class="sec-sub">Все проверенные преподаватели и школы размещаются в каталоге на равных условиях</p>
-
     <div class="filter-bar">
       <select id="filterRole" onchange="renderCatalog()">
         <option value="all">Все форматы (Репетиторы и школы)</option>
@@ -237,33 +233,31 @@
       </select>
       <input type="text" id="filterSearch" placeholder="Поиск по имени, городу или уровню..." oninput="renderCatalog()">
     </div>
-
     <div id="verifiedTeachersGrid" class="grid-3" style="margin-bottom: 26px;"></div>
-
     <div class="grid-4">
       <div class="card">
         <div style="font-size:1.6rem;">🎓</div>
         <h3>Регистрация партнёров</h3>
-        <p style="margin-bottom:14px;">Зарегистрируйтесь как репетитор или школа и попадите в открытый каталог после проверки.</p>
+        <p style="margin-bottom:14px;">Зарегистрируйтесь как репетитор или школа и попадите в каталог после проверки.</p>
         <button class="btn btn-sm" onclick="openPartnerChoiceModal()">Зарегистрироваться</button>
       </div>
       <div class="card">
         <div style="font-size:1.6rem;">👤</div>
         <h3>Мой профиль и учёба</h3>
-        <p style="margin-bottom:14px;">Привяжите приложение, выполняйте задания от учителя, получайте грамоты и вызовы на дуэль.</p>
+        <p style="margin-bottom:14px;">Привяжите приложение, выполняйте задания от учителя и получайте грамоты.</p>
         <a href="profile.html" class="btn btn-sm">Открыть профиль</a>
       </div>
       <div class="card">
         <div style="font-size:1.6rem;">👥</div>
         <h3>Учебные группы</h3>
-        <p style="margin-bottom:14px;">Объединяйтесь в команды, ставьте общие цели по опыту на неделю и соревнуйтесь в рейтинге.</p>
+        <p style="margin-bottom:14px;">Объединяйтесь в команды, ставьте общие цели по опыту и соревнуйтесь.</p>
         <a href="groups.html" class="btn btn-secondary btn-sm">Перейти в группы</a>
       </div>
       <div class="card">
         <div style="font-size:1.6rem;">⚡</div>
         <h3>Поддержать на Boosty</h3>
-        <p style="margin-bottom:14px;">Дизайнерские PDF-шпаргалки по глаголам и временам, разборы сленга и поддержка развития проекта.</p>
-        <a href="https://boosty.to/wordsprint/donate" target="_blank" class="btn btn-accent btn-sm">Открыть Boosty ⚡</a>
+        <p style="margin-bottom:14px;">Дизайнерские PDF-шпаргалки по глаголам и временам и поддержка проекта.</p>
+        <a href="https://boosty.to" target="_blank" class="btn btn-accent btn-sm">Открыть Boosty ⚡</a>
       </div>
     </div>
   </section>
@@ -271,36 +265,31 @@
 
 <footer style="border-top:1px solid var(--border); padding:28px 0; margin-top:40px; color:var(--muted); font-size:0.9rem;">
   <div class="container" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; align-items:center;">
-    <div>⚡ <b>WordSprint</b> — языки это просто © 2026</div>
+    <div>⚡ <b>Lexora</b> — языки это просто © 2026</div>
     <div style="display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
       <button class="btn btn-secondary btn-sm" onclick="openModal('faqModal')">❓ Частые вопросы</button>
       <button class="btn btn-secondary btn-sm" onclick="openModal('ideaModal')">💡 Предложить идею</button>
-      <a href="https://aesthetic-tiramisu-4416cd.netlify.app" target="_blank">Политика конфиденциальности</a>
-      <a href="https://boosty.to/wordsprint/donate" target="_blank">Boosty</a>
+      <a href="https://netlify.app" target="_blank">Политика конфиденциальности</a>
+      <a href="https://boosty.to" target="_blank">Boosty</a>
       <a href="admin.html" style="opacity:0.45;">Админ</a>
     </div>
   </div>
 </footer>
-<!-- Окно скачивания -->
 <div class="modal-bg" id="downloadModal" onclick="if(event.target===this) closeModal('downloadModal')">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>📱 Скачать WordSprint (Android)</h3>
+      <h3>📱 Скачать Lexora (Android)</h3>
       <button onclick="closeModal('downloadModal')" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
     </div>
     <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">Бесплатно, без рекламы и навязанных подписок. Выберите удобный способ:</p>
     <div style="display:grid; gap:10px; margin-bottom:14px;">
-      <a href="WordSprint-1.2.apk" download="WordSprint-1.2.apk" class="btn btn-accent">⬇️ Скачать APK напрямую (v1.2)</a>
-      <a href="https://rustore.ru" target="_blank" class="btn">📱 Открыть в RuStore</a>
-      <a href="https://nashstore.ru" target="_blank" class="btn btn-secondary">📦 Открыть в NashStore</a>
-    </div>
-    <div style="font-size:0.82rem; color:var(--muted); background:var(--input-bg); padding:10px 12px; border-radius:10px;">
-      💡 Если Android при установке APK спросит разрешение на установку из браузера — нажмите «Разрешить». Файл безопасен и проверен.
+      <a href="WordSprint-1.2.apk" download="WordSprint-1.2.apk" data-track-store="direct_apk" class="btn btn-accent">⬇️ Скачать APK напрямую (v2.0)</a>
+      <a href="https://rustore.ru" target="_blank" data-track-store="rustore" class="btn">📱 Открыть в RuStore</a>
+      <a href="https://nashstore.ru" target="_blank" data-track-store="nashstore" class="btn btn-secondary">📦 Открыть в NashStore</a>
     </div>
   </div>
 </div>
 
-<!-- Окно FAQ -->
 <div class="modal-bg" id="faqModal" onclick="if(event.target===this) closeModal('faqModal')">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
@@ -309,234 +298,181 @@
     </div>
     <details class="faq-item" open>
       <summary>Приложение действительно 100% бесплатное и работает без интернета?</summary>
-      <p>Да. Весь словарь из 2 005+ слов, озвучка, рассказы и экзамен CEFR вшиты внутрь приложения. Интернет нужен только для синхронизации опыта с сайтом и скачивания уроков от учителя.</p>
+      <p>Да. Весь словарь из 2 005+ слов, озвучка, рассказы и экзамен CEFR кэшируются в память устройства для 100% работы офлайн.</p>
     </details>
     <details class="faq-item">
       <summary>Как работодатель или вуз проверит мой сертификат CEFR?</summary>
-      <p>На каждом сертификате есть уникальный номер (например, WS-2026-8492) и QR-код. При сканировании открывается эта страница с официальным подтверждением баллов по всем 4 навыкам.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Как репетитору или школе попасть в каталог?</summary>
-      <p>Нажмите «Зарегистрироваться» в блоке партнёров, заполните анкету и укажите подтверждающие документы (диплом/сертификат для репетитора или ИНН/лицензию для школы). После проверки карточка появится в каталоге на равных условиях со всеми.</p>
-    </details>
-    <details class="faq-item">
-      <summary>Как привязать прогресс из приложения к сайту?</summary>
-      <p>Создайте единый профиль на вкладке «Мой профиль» (это займёт 10 секунд) и введите выданный код в настройках профиля в приложении.</p>
+      <p>На каждом сертификате есть уникальный номер (например, LX-2026-8492) и QR-код для мгновенной проверки на этой странице.</p>
     </details>
   </div>
 </div>
 
-<!-- Окно: Предложить идею от любого пользователя -->
 <div class="modal-bg" id="ideaModal" onclick="if(event.target===this) closeModal('ideaModal')">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3>💡 Предложить идею для WordSprint</h3>
+      <h3>💡 Предложить идею для Lexora</h3>
       <button onclick="closeModal('ideaModal')" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
     </div>
-    <p style="color:var(--muted); font-size:0.9rem;">Напишите, какие слова, режимы тренировок или функции на сайте вы бы хотели увидеть:</p>
-    <label>Ваше имя или никнейм</label>
-    <input type="text" id="publicIdeaAuthor" placeholder="Как вас подписать?">
+    <label>Автор</label>
+    <input type="text" id="publicIdeaAuthor" readonly>
     <label>Ваша идея или предложение</label>
     <textarea id="publicIdeaText" style="min-height:95px;" placeholder="Опишите вашу идею..."></textarea>
     <button class="btn btn-accent" style="width:100%; margin-top:14px;" onclick="submitPublicIdea()">🚀 Отправить основателю</button>
   </div>
 </div>
 
-<!-- Окно: Регистрация репетитора или школы -->
 <div class="modal-bg" id="partnerModal" onclick="if(event.target===this) closeModal('partnerModal')">
   <div class="modal">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
       <h3 id="partnerModalTitle">🎓 Регистрация партнёра</h3>
       <button onclick="closeModal('partnerModal')" style="background:none; border:none; color:var(--muted); font-size:1.3rem; cursor:pointer;">✕</button>
     </div>
-
     <div id="partnerRoleStep">
-      <p style="color:var(--muted); font-size:0.92rem; margin-bottom:16px;">Выберите формат работы, чтобы открыть нужную анкету:</p>
+      <p style="color:var(--muted); font-size:0.92rem; margin-bottom:16px;">Выберите формат работы:</p>
       <div style="display:grid; gap:10px;">
         <button class="btn" onclick="selectPartnerRole('tutor')">👨‍🏫 Я репетитор</button>
-        <button class="btn btn-secondary" onclick="selectPartnerRole('school')">🏫 Я школа</button>
+        <button class="btn btn-secondary" onclick="selectPartnerRole('school')">🏫 Я языковая школа</button>
       </div>
     </div>
-
     <div id="tutorFormStep" class="hidden">
-      <label>Имя и фамилия</label>
-      <input type="text" id="tName" placeholder="Введите имя и фамилию">
-      <label>Email (сюда придёт уведомление о проверке)</label>
-      <input type="email" id="tEmail" placeholder="Введите ваш Email">
-      <label>Город и формат (онлайн / офлайн)</label>
-      <input type="text" id="tCity" placeholder="Город или формат занятий">
-      <label>Уровень английского (CEFR)</label>
-      <select id="tLevel">
-        <option value="C1 (Advanced)">C1 (Advanced)</option>
-        <option value="C2 (Proficiency)">C2 (Proficiency)</option>
-        <option value="B2 (Upper-Intermediate)">B2 (Upper-Intermediate)</option>
-      </select>
-      <label>Подтверждение (ID сертификата WS или ссылка на диплом / IELTS / ЕГЭ)</label>
-      <input type="text" id="tProof" placeholder="Укажите ID или ссылку">
-      <label>Контакт для учеников (Telegram или VK)</label>
-      <input type="text" id="tContact" placeholder="Ссылка или никнейм">
-      <label>О себе и методике</label>
-      <textarea id="tBio" style="min-height:70px;" placeholder="Кратко расскажите о вашем опыте"></textarea>
+      <label>Имя и фамилия</label><input type="text" id="tName" placeholder="Иван Иванов">
+      <label>Город и формат (онлайн / офлайн)</label><input type="text" id="tCity" placeholder="Москва / Онлайн">
+      <label>Квалификация и уровень (CEFR)</label><input type="text" id="tLevel" placeholder="C1 / Диплом лингвиста">
+      <label>Ссылка на подтверждающий документ</label><input type="text" id="tProof" placeholder="Ссылка на диплом или сертификат">
+      <label>Контакт для учеников (Telegram / VK)</label><input type="text" id="tContact" placeholder="@username">
+      <label>О себе и методике</label><textarea id="tBio" style="min-height:70px;"></textarea>
       <button class="btn btn-accent" style="width:100%; margin-top:14px;" onclick="submitPartnerForm('tutor')">🚀 Отправить анкету</button>
     </div>
-
     <div id="schoolFormStep" class="hidden">
-      <label>Официальное название школы / организации</label>
-      <input type="text" id="sName" placeholder="Введите название школы">
-      <label>Email организации (сюда придёт уведомление о проверке)</label>
-      <input type="email" id="sEmail" placeholder="Введите Email школы">
-      <label>ИНН и ОГРН организации</label>
-      <input type="text" id="sInn" placeholder="Укажите ИНН и ОГРН">
-      <label>Номер образовательной лицензии или ссылка на документ</label>
-      <input type="text" id="sProof" placeholder="Номер лицензии или ссылка">
-      <label>Город или онлайн-формат</label>
-      <input type="text" id="sCity" placeholder="Города присутствия или онлайн">
-      <label>Направления и уровни обучения</label>
-      <input type="text" id="sLevel" placeholder="Уровни CEFR и программы">
-      <label>Контакт руководителя или методиста</label>
-      <input type="text" id="sContact" placeholder="Telegram, VK или телефон">
-      <label>Описание школы</label>
-      <textarea id="sBio" style="min-height:70px;" placeholder="Кратко расскажите о вашей школе"></textarea>
+      <label>Официальное название школы</label><input type="text" id="sName" placeholder="Школа языков">
+      <label>ИНН и ОГРН организации</label><input type="text" id="sInn" placeholder="ИНН / ОГРН">
+      <label>Номер лицензии или ссылка на документ</label><input type="text" id="sProof" placeholder="Номер лицензии">
+      <label>Город или онлайн-формат</label><input type="text" id="sCity" placeholder="Онлайн">
+      <label>Направления и уровни</label><input type="text" id="sLevel" placeholder="A1–C2">
+      <label>Контакт руководителя</label><input type="text" id="sContact" placeholder="Telegram / телефон">
+      <label>Описание школы</label><textarea id="sBio" style="min-height:70px;"></textarea>
       <button class="btn btn-accent" style="width:100%; margin-top:14px;" onclick="submitPartnerForm('school')">🏫 Отправить документы школы</button>
     </div>
-
     <div id="partnerSuccessStep" class="hidden" style="text-align:center; padding:10px 0;">
       <div style="font-size:2.4rem;">✅</div>
       <h4 style="margin:8px 0;">Заявка отправлена на проверку!</h4>
-      <p style="color:var(--muted); font-size:0.9rem;">Ваш персональный код для входа в кабинет:</p>
-      <div id="newPartnerCode" style="font-family:monospace; font-size:1.3rem; font-weight:800; color:var(--accent); margin:10px 0;">WS-0000</div>
-      <a href="teachers.html" class="btn btn-sm">Перейти в кабинет →</a>
+      <p style="color:var(--muted); font-size:0.9rem;">После одобрения модератором вам откроется кабинет преподавателя.</p>
+      <a href="teachers.html" class="btn btn-sm" style="margin-top:12px;">Перейти в кабинет →</a>
     </div>
   </div>
 </div>
 <script>
-  const TEST_POOL = {
-    A1: [
-      { w: 'apple', ok: 'яблоко', opts: ['яблоко', 'груша', 'стол', 'книга'] },
-      { w: 'morning', ok: 'утро', opts: ['вечер', 'утро', 'ночь', 'неделя'] },
-      { w: 'friend', ok: 'друг', opts: ['враг', 'сосед', 'друг', 'учитель'] }
-    ],
-    A2: [
-      { w: 'journey', ok: 'путешествие', opts: ['путешествие', 'остановка', 'покупка', 'ошибка'] },
-      { w: 'improve', ok: 'улучшать', opts: ['ухудшать', 'улучшать', 'забывать', 'терять'] },
-      { w: 'weather', ok: 'погода', opts: ['одежда', 'природа', 'погода', 'климат'] }
-    ],
-    B1: [
-      { w: 'reliable', ok: 'надёжный', opts: ['надёжный', 'опасный', 'временный', 'случайный'] },
-      { w: 'purpose', ok: 'цель, назначение', opts: ['причина', 'цель, назначение', 'сомнение', 'последствие'] },
-      { w: 'achieve', ok: 'достигать', opts: ['избегать', 'откладывать', 'достигать', 'разрушать'] }
-    ],
-    B2: [
-      { w: 'accomplish', ok: 'выполнять, достигать', opts: ['отменять', 'выполнять, достигать', 'подозревать', 'упрощать'] },
-      { w: 'accurate', ok: 'точный', opts: ['аккуратный', 'точный', 'сложный', 'быстрый'] },
-      { w: 'reluctant', ok: 'неохотный, вынужденный', opts: ['радостный', 'неохотный, вынужденный', 'решительный', 'уверенный'] }
-    ],
-    C1: [
-      { w: 'inevitable', ok: 'неизбежный', opts: ['невероятный', 'неизбежный', 'незаметный', 'неудачный'] },
-      { w: 'ambiguous', ok: 'двусмысленный', opts: ['амбициозный', 'двусмысленный', 'очевидный', 'прозрачный'] },
-      { w: 'scrutinize', ok: 'тщательно изучать', opts: ['игнорировать', 'тщательно изучать', 'критиковать', 'ускорять'] }
-    ],
-    C2: [
-      { w: 'ubiquitous', ok: 'вездесущий, повсеместный', opts: ['уникальный', 'вездесущий, повсеместный', 'устаревший', 'скрытый'] },
-      { w: 'ephemeral', ok: 'мимолётный, недолговечный', opts: ['вечный', 'мимолётный, недолговечный', 'тяжёлый', 'загадочный'] }
-    ]
-  };
-  const LEVELS_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-  let atStep = 0, atLevelIdx = 2, atScore = 0, atUsed = new Set();
+  const esc = window.LexoraUI.esc;
+  let currentPack = null, examSession = null, currentQ = null, currentWotd = null;
+  let cachedCatalog = [], cachedReviews = [];
+
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('lexora_theme', next);
+    document.getElementById('themeToggleBtn').textContent = next === 'light' ? '🌙' : '☀️';
+  }
+  if (localStorage.getItem('lexora_theme') === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+
+  async function initLanguageExperience() {
+    const targetLang = window.Lexora.Content.getActiveTargetLang();
+    const langs = await window.Lexora.Content.getAvailableLanguages();
+    const langObj = langs.find(l => l.code === targetLang);
+    if (langObj) {
+      document.getElementById('heroTitle').textContent = `Учите ${langObj.name_ru.toLowerCase()} язык легко и подтверждайте свой уровень`;
+    }
+    currentPack = await window.Lexora.Content.loadLanguagePack(targetLang, 'ru');
+    initAdaptiveTest();
+    renderStory();
+    initWotd();
+  }
 
   function initAdaptiveTest() {
-    atStep = 0; atLevelIdx = 2; atScore = 0; atUsed.clear();
+    if (!currentPack || !currentPack.vocabulary.length) {
+      document.getElementById('atWord').textContent = 'Словарь для этого языка скоро появится!';
+      document.getElementById('atOptions').innerHTML = '';
+      return;
+    }
     document.getElementById('adaptiveTestActive').classList.remove('hidden');
     document.getElementById('adaptiveTestResult').classList.add('hidden');
+    examSession = window.Lexora.createExamSession(currentPack, { mode: 'placement' });
+    document.getElementById('atTotal').textContent = examSession.totalQuestions;
     nextAdaptiveQuestion();
   }
 
   function nextAdaptiveQuestion() {
-    if (atStep >= 10) return finishAdaptiveTest();
-    atStep++;
-    const lvl = LEVELS_ORDER.at(atLevelIdx);
-    const pool = TEST_POOL[lvl].filter(item => !atUsed.has(item.w));
-    const q = pool.length ? pool.at(Math.floor(Math.random() * pool.length)) : TEST_POOL[lvl].at(0);
-    atUsed.add(q.w);
+    currentQ = examSession.nextQuestion();
+    if (!currentQ) return finishAdaptiveTest();
 
-    document.getElementById('atStep').textContent = atStep;
-    document.getElementById('atLevelBadge').textContent = lvl;
-    document.getElementById('atWord').textContent = q.w;
+    document.getElementById('atStep').textContent = examSession.step + 1;
+    document.getElementById('atLevelBadge').textContent = `${currentQ.level} • ${currentQ.skill}`;
+    document.getElementById('atPrompt').textContent = currentQ.prompt;
+    document.getElementById('atWord').textContent = currentQ.type === 'listening' ? '🎧 Прослушайте слово' : currentQ.targetText;
+    if (currentQ.type === 'listening' && currentQ.audioText) {
+      window.Lexora.Content.speak(currentQ.audioText, currentPack.targetLang);
+    }
 
     const optsBox = document.getElementById('atOptions');
     optsBox.innerHTML = '';
-    [...q.opts].sort(() => Math.random() - 0.5).forEach(opt => {
+    (currentQ.options || []).forEach(opt => {
       const btn = document.createElement('button');
       btn.className = 'test-opt';
       btn.textContent = opt;
       btn.onclick = () => {
-        if (opt === q.ok) {
-          atScore += (atLevelIdx + 1) * 3;
-          if (atLevelIdx < LEVELS_ORDER.length - 1) atLevelIdx++;
-        } else {
-          if (atLevelIdx > 0) atLevelIdx--;
-        }
-        nextAdaptiveQuestion();
+        const res = examSession.submitAnswer(currentQ, opt);
+        btn.style.borderColor = res.isCorrect ? 'var(--accent)' : 'var(--danger)';
+        btn.style.background = res.isCorrect ? 'rgba(16,185,129,0.18)' : 'rgba(239,68,68,0.18)';
+        setTimeout(() => res.isFinished ? finishAdaptiveTest() : nextAdaptiveQuestion(), 450);
       };
       optsBox.appendChild(btn);
     });
   }
 
-  function finishAdaptiveTest() {
+  async function finishAdaptiveTest() {
+    const summary = await examSession.finishAndSave();
     document.getElementById('adaptiveTestActive').classList.add('hidden');
     document.getElementById('adaptiveTestResult').classList.remove('hidden');
-    const finalLvl = LEVELS_ORDER.at(atLevelIdx);
-    const descs = {
-      A1: 'Начальный уровень. Отличная база для старта ежедневных тренировок!',
-      A2: 'Элементарный уровень. Вы уже понимаете повседневные фразы.',
-      B1: 'Средний уровень. Уверенная база для путешествий и общения.',
-      B2: 'Выше среднего. Вы понимаете сложную лексику и оттенки смысла.',
-      C1: 'Продвинутый уровень. Отличный словарный запас!',
-      C2: 'Уровень владения в совершенстве. Блестящий результат!'
-    };
-    document.getElementById('atFinalLevel').textContent = finalLvl;
-    document.getElementById('atFinalDesc').textContent = descs[finalLvl];
+    document.getElementById('atFinalLevel').textContent = `${summary.estimatedCefr} (${summary.overallScore}/160)`;
+    document.getElementById('atFinalDesc').textContent = `Навыки: Лексика ${summary.skillsBreakdown.V}%, Грамматика ${summary.skillsBreakdown.G}%, Аудирование ${summary.skillsBreakdown.L}%.`;
   }
-
-  const STORY_WORDS = [
-    ['Yesterday', 'вчера'], ['I', 'я'], ['decided', 'решил'], ['to', 'чтобы'], ['start', 'начать'],
-    ['my', 'моё'], ['journey', 'путешествие'], ['in', 'в'], ['English.', 'английском языке.'],
-    ['Even', 'даже'], ['when', 'когда'], ['an', 'одно'], ['obstacle', 'препятствие'],
-    ['appears,', 'появляется,'], ['consistent', 'последовательная'], ['practice', 'практика'],
-    ['helps', 'помогает'], ['you', 'тебе'], ['achieve', 'достичь'], ['great', 'отличных'], ['results!', 'результатов!']
-  ];
 
   function renderStory() {
-    document.getElementById('storyContainer').innerHTML = STORY_WORDS.map(pair =>
-      `<span class="story-word" onclick="document.getElementById('storyTipBox').textContent='📖 Перевод: ${pair.at(0).replace(/[.,!]/g, '')} — ${pair.at(1)}'">${pair.at(0)}</span>`
-    ).join(' ');
+    const stories = currentPack?.stories || [];
+    const box = document.getElementById('storyContainer');
+    if (!stories.length) {
+      box.textContent = 'Интерактивные рассказы для этого языка скоро появятся.';
+      return;
+    }
+    const st = stories[Math.floor(Math.random() * stories.length)];
+    document.getElementById('storyTitleLabel').textContent = `${st.title} (${st.cefr_level})`;
+    box.innerHTML = st.text_target.split(/(\s+)/).map(tok => {
+      const clean = tok.toLowerCase().replace(/[^a-zа-яёáéíóúüñäöüß]/gi, '');
+      if (!clean) return esc(tok);
+      return `<span class="story-word" onclick="lookupStoryWord('${esc(clean)}','${esc(tok)}')">${esc(tok)}</span>`;
+    }).join('');
   }
 
-  const WOTD_LIST = [
-    { en: 'resilient', tr: '[rɪˈzɪliənt] • C1', ru: 'стойкий, быстро восстанавливающийся', ex: 'Children are often remarkably resilient.' },
-    { en: 'perseverance', tr: '[ˌpɜːsɪˈvɪərəns] • C1', ru: 'настойчивость, упорство', ex: 'Success requires patience and perseverance.' },
-    { en: 'enhance', tr: '[ɪnˈhɑːns] • B2', ru: 'улучшать, усиливать', ex: 'Good lighting will enhance the room.' },
-    { en: 'crucial', tr: '[ˈkruːʃl] • B2', ru: 'ключевой, решающий', ex: 'Practice is crucial for learning languages.' }
-  ];
+  function lookupStoryWord(clean, raw) {
+    const tr = currentPack?.clickDict?.[clean] || currentPack?.vocabulary?.find(v => v.word.toLowerCase() === clean)?.translation;
+    document.getElementById('storyTipBox').textContent = tr ? `📖 Перевод: ${raw} — ${tr}` : `📖 ${raw} — слово скоро добавится в словарь`;
+    window.Lexora.Content.speak(raw, currentPack.targetLang);
+  }
 
   function initWotd() {
-    const dayIdx = Math.floor(Date.now() / 86400000) % WOTD_LIST.length;
-    const item = WOTD_LIST.at(dayIdx);
-    document.getElementById('wotdEn').textContent = item.en;
-    document.getElementById('wotdTr').textContent = item.tr;
-    document.getElementById('wotdRu').textContent = item.ru;
-    document.getElementById('wotdEx').textContent = `«${item.ex}»`;
+    const vocab = currentPack?.vocabulary || [];
+    if (!vocab.length) return;
+    currentWotd = vocab[Math.floor(Date.now() / 86400000) % vocab.length];
+    document.getElementById('wotdEn').textContent = currentWotd.word;
+    document.getElementById('wotdTr').textContent = `${currentWotd.transcription || ''} • ${currentWotd.cefr_level}`;
+    document.getElementById('wotdRu').textContent = currentWotd.translation;
+    document.getElementById('wotdEx').textContent = currentWotd.example_sentence ? `«${currentWotd.example_sentence}»` : '';
   }
 
-  function speakWotd() {
-    const u = new SpeechSynthesisUtterance(document.getElementById('wotdEn').textContent);
-    u.lang = 'en-US'; u.rate = 0.9;
-    speechSynthesis.speak(u);
-  }
-
+  function speakWotd() { if (currentWotd) window.Lexora.Content.speak(currentWotd.word, currentPack.targetLang); }
   function shareWotd() {
-    const text = `📅 Слово дня в WordSprint: ${document.getElementById('wotdEn').textContent} — ${document.getElementById('wotdRu').textContent}`;
-    navigator.clipboard.writeText(text);
+    navigator.clipboard.writeText(`📅 Слово дня в Lexora: ${document.getElementById('wotdEn').textContent} — ${document.getElementById('wotdRu').textContent}`);
     alert('Слово дня скопировано для отправки другу!');
   }
 
@@ -549,29 +485,21 @@
   }
 </script>
 <script>
-  let cachedCatalog = [], cachedReviews = [], currentLbTab = 'duels';
-
-   function openModal(id) {
-    if (id === 'ideaModal' || id === 'reviewModal') {
-      const me = getCurrentUserProfile();
-      if (!me || !me.user_id) {
-        alert('Эта функция доступна только пользователям с единым профилем WordSprint.');
-        window.location.href = `profile.html?return=${encodeURIComponent(window.location.href)}`;
-        return;
+  function openModal(id) {
+    if (id === 'ideaModal') {
+      const b = window.LexoraUI.currentBundle;
+      if (!b || !b.profile) {
+        alert('Эта функция доступна только пользователям с единым профилем Lexora.');
+        return window.LexoraUI.openAuthModal('login');
       }
       const authorInp = document.getElementById('publicIdeaAuthor');
-      if (authorInp) {
-        authorInp.value = `${me.nickname} (${me.user_id})`;
-        authorInp.readOnly = true;
-      }
+      if (authorInp) authorInp.value = `${b.profile.display_name || b.profile.username} (${b.profile.public_code})`;
     }
     document.getElementById(id).style.display = 'flex';
   }
-
   function closeModal(id) { document.getElementById(id).style.display = 'none'; }
 
   async function switchLeaderboard(tab) {
-    currentLbTab = tab;
     ['lbTabDuels', 'lbTabXp', 'lbTabTeams'].forEach(id => document.getElementById(id).classList.remove('active'));
     if (tab === 'duels') document.getElementById('lbTabDuels').classList.add('active');
     if (tab === 'xp') document.getElementById('lbTabXp').classList.add('active');
@@ -579,64 +507,43 @@
 
     const head = document.getElementById('lbTableHead');
     const body = document.getElementById('lbTableBody');
-    const me = getCurrentUserProfile();
+    const me = window.LexoraUI.currentBundle?.profile;
 
-    try {
-      if (tab === 'teams') {
-        head.innerHTML = '<tr><th>Место</th><th>Команда / Группа</th><th>Участников</th><th>Общий опыт</th></tr>';
-        const groups = await sbFetch('groups', { query: 'order=created_at.desc&limit=30' });
-        const ranked = (groups || []).map(g => {
-          const m = Array.isArray(g.members) ? g.members : [];
-          const sumXp = m.reduce((s, x) => s + (x.xp || 0), 0);
-          return { title: g.title, count: m.length, sumXp };
-        }).sort((a, b) => b.sumXp - a.sumXp).slice(0, 5);
+    if (tab === 'teams') {
+      head.innerHTML = '<tr><th>Место</th><th>Команда / Группа</th><th>Участников</th><th>Общий опыт</th></tr>';
+      const { data: groups } = await window.Lexora.sb.from('groups').select('*').order('created_at', { ascending: false }).limit(30);
+      const ranked = (groups || []).map(g => {
+        const m = Array.isArray(g.members) ? g.members : [];
+        return { title: g.title, count: m.length, sumXp: m.reduce((s, x) => s + (x.xp || 0), 0) };
+      }).sort((a, b) => b.sumXp - a.sumXp).slice(0, 5);
 
-        body.innerHTML = ranked.length ? ranked.map((g, i) => `
-          <tr><td><b>#${i + 1}</b></td><td><b>${g.title}</b></td><td>${g.count} чел.</td><td><b style="color:var(--accent);">${g.sumXp} XP</b></td></tr>
-        `).join('') : '<tr><td colspan="4" style="text-align:center; color:var(--muted);">Команд пока нет</td></tr>';
-        document.getElementById('myRankBanner').classList.add('hidden');
-        return;
-      }
+      body.innerHTML = ranked.length ? ranked.map((g, i) =>
+        `<tr><td><b>#${i + 1}</b></td><td><b>${esc(g.title)}</b></td><td>${g.count} чел.</td><td><b style="color:var(--accent);">${g.sumXp} XP</b></td></tr>`
+      ).join('') : '<tr><td colspan="4" style="text-align:center; color:var(--muted);">Команд пока нет</td></tr>';
+      return;
+    }
 
-      const orderCol = tab === 'duels' ? 'duel_wins.desc,xp.desc' : 'xp.desc';
-      const profiles = await sbFetch('profiles', { query: `order=${orderCol}&limit=50` });
-      const list = profiles || [];
+    const { data: profiles } = await window.Lexora.sb.from('user_profiles').select('*').order(tab === 'duels' ? 'duel_wins' : 'total_xp', { ascending: false }).limit(50);
+    const list = profiles || [];
+    head.innerHTML = tab === 'duels'
+      ? '<tr><th>Место</th><th>Игрок</th><th>Побед в дуэлях</th><th>Вызов</th></tr>'
+      : '<tr><th>Место</th><th>Игрок</th><th>Опыт (XP)</th><th>Вызов</th></tr>';
 
-      head.innerHTML = tab === 'duels'
-        ? '<tr><th>Место</th><th>Игрок</th><th>Побед в дуэлях</th><th>Вызов</th></tr>'
-        : '<tr><th>Место</th><th>Игрок</th><th>Опыт (XP)</th><th>Вызов</th></tr>';
-
-      const top10 = list.slice(0, 10);
-      body.innerHTML = top10.length ? top10.map((p, i) => {
-        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
-        const val = tab === 'duels' ? `${p.duel_wins || 0} побед` : `${p.xp || 0} XP`;
-        const isSelf = me && me.user_id === p.user_id;
-        const challengeBtn = isSelf
-          ? '<span style="color:var(--muted); font-size:0.82rem;">Это вы</span>'
-          : `<a href="duel.html?challenge=${encodeURIComponent(p.user_id)}&targetName=${encodeURIComponent(p.nickname)}" class="btn btn-secondary btn-sm">⚔️ Вызов</a>`;
-        return `
-          <tr>
-            <td><b>${medal}</b></td>
-            <td><a href="profile.html?view=${encodeURIComponent(p.user_id)}" style="font-weight:700; color:var(--primary);">${p.nickname}</a> <small style="color:var(--muted);">(${getRankByXp(p.xp || 0)})</small></td>
-            <td><b>${val}</b></td>
-            <td>${challengeBtn}</td>
-          </tr>
-        `;
-      }).join('') : '<tr><td colspan="4" style="text-align:center; color:var(--muted);">Рейтинг пока формируется</td></tr>';
-
-      const banner = document.getElementById('myRankBanner');
-      if (me) {
-        const myIdx = list.findIndex(p => p.user_id === me.user_id);
-        if (myIdx >= 0) {
-          banner.classList.remove('hidden');
-          banner.textContent = `Ваша позиция в этом рейтинге: #${myIdx + 1}`;
-        } else banner.classList.add('hidden');
-      }
-    } catch (e) { console.error(e); }
+    body.innerHTML = list.slice(0, 10).map((p, i) => {
+      const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+      const val = tab === 'duels' ? `${p.duel_wins || 0} побед` : `${p.total_xp || 0} XP`;
+      const isSelf = me && me.public_code === p.public_code;
+      const btn = isSelf ? '<span style="color:var(--muted); font-size:0.82rem;">Это вы</span>'
+        : `<a href="duel.html?challenge=${encodeURIComponent(p.public_code || '')}&targetName=${encodeURIComponent(p.display_name || p.username)}" class="btn btn-secondary btn-sm">⚔️ Вызов</a>`;
+      return `<tr><td><b>${medal}</b></td><td><b>${esc(p.display_name || p.username)}</b> <small style="color:var(--muted);">(${esc(p.public_code || '')})</small></td><td><b>${val}</b></td><td>${btn}</td></tr>`;
+    }).join('') || '<tr><td colspan="4" style="text-align:center; color:var(--muted);">Рейтинг пока формируется</td></tr>';
   }
 
   function openPartnerChoiceModal() {
-    document.getElementById('partnerModalTitle').textContent = '🎓 Регистрация партнёра';
+    if (!window.LexoraUI.currentBundle) {
+      alert('Сначала создайте единый профиль Lexora или войдите в аккаунт!');
+      return window.LexoraUI.openAuthModal('register');
+    }
     document.getElementById('partnerRoleStep').classList.remove('hidden');
     document.getElementById('tutorFormStep').classList.add('hidden');
     document.getElementById('schoolFormStep').classList.add('hidden');
@@ -646,179 +553,134 @@
 
   function selectPartnerRole(role) {
     document.getElementById('partnerRoleStep').classList.add('hidden');
-    if (role === 'tutor') {
-      document.getElementById('partnerModalTitle').textContent = '👨‍🏫 Анкета репетитора';
-      document.getElementById('tutorFormStep').classList.remove('hidden');
-    } else {
-      document.getElementById('partnerModalTitle').textContent = '🏫 Анкета школы';
-      document.getElementById('schoolFormStep').classList.remove('hidden');
-    }
+    document.getElementById('partnerModalTitle').textContent = role === 'tutor' ? '👨‍🏫 Анкета репетитора' : '🏫 Анкета школы';
+    document.getElementById(role === 'tutor' ? 'tutorFormStep' : 'schoolFormStep').classList.remove('hidden');
   }
 
   async function submitPartnerForm(role) {
     const isTutor = role === 'tutor';
-    const name = document.getElementById(isTutor ? 'tName' : 'sName').value.trim();
-    const email = document.getElementById(isTutor ? 'tEmail' : 'sEmail').value.trim();
-    const city_format = document.getElementById(isTutor ? 'tCity' : 'sCity').value.trim();
+    const title = document.getElementById(isTutor ? 'tName' : 'sName').value.trim();
+    const cityFormat = document.getElementById(isTutor ? 'tCity' : 'sCity').value.trim();
     const level = document.getElementById(isTutor ? 'tLevel' : 'sLevel').value;
-    const telegram = document.getElementById(isTutor ? 'tContact' : 'sContact').value.trim();
+    const contactLink = document.getElementById(isTutor ? 'tContact' : 'sContact').value.trim();
     const bio = document.getElementById(isTutor ? 'tBio' : 'sBio').value.trim();
-
-    const innVal = !isTutor ? (document.getElementById('sInn').value.trim()) : '';
     const rawProof = document.getElementById(isTutor ? 'tProof' : 'sProof').value.trim();
-    const proof_url = isTutor ? rawProof : `ИНН/ОГРН: ${innVal} | Лицензия: ${rawProof}`;
+    const proofUrl = isTutor ? rawProof : `ИНН: ${document.getElementById('sInn').value.trim()} | Лицензия: ${rawProof}`;
 
-    if (!name || !email || !telegram || !rawProof) {
-      return alert('Пожалуйста, заполните имя/название, Email, документы и контакт!');
-    }
+    if (!title || !contactLink || !rawProof) return alert('Заполните имя/название, документы и контакт!');
 
-    const code = generateShortCode(isTutor ? 'WS' : 'SCH');
     try {
-      await sbFetch('teachers', {
-        method: 'POST',
-        body: { code, name, email, city_format, level, proof_url, telegram, bio, verified: false, status: 'pending', is_plus: false }
+      await window.Lexora.Auth.submitPartnerApplication({
+        partnerType: role, displayTitle: title, cityFormat,
+        subjects: [window.Lexora.Content.getActiveTargetLang()],
+        qualifications: level, proofUrl, contactLink, bio
       });
-      localStorage.setItem('ws_teacher_code', code);
       document.getElementById('tutorFormStep').classList.add('hidden');
       document.getElementById('schoolFormStep').classList.add('hidden');
       document.getElementById('partnerSuccessStep').classList.remove('hidden');
-      document.getElementById('newPartnerCode').textContent = code;
     } catch (e) { alert('Ошибка отправки: ' + e.message); }
   }
-    async function submitPublicIdea() {
-    const me = getCurrentUserProfile();
-    if (!me || !me.user_id) {
-      window.location.href = `profile.html?return=${encodeURIComponent(window.location.href)}`;
-      return;
-    }
+  async function submitPublicIdea() {
+    const me = window.LexoraUI.currentBundle?.profile;
+    if (!me) return window.LexoraUI.openAuthModal('login');
     const idea_text = document.getElementById('publicIdeaText').value.trim();
     if (!idea_text) return alert('Напишите текст идеи!');
-    try {
-      await sbFetch('partner_ideas', {
-        method: 'POST',
-        body: { teacher_code: me.user_id, teacher_name: me.nickname, idea_text }
-      });
-      document.getElementById('publicIdeaText').value = '';
-      closeModal('ideaModal');
-      alert('Спасибо! Ваша идея отправлена основателю WordSprint.');
-    } catch (e) { alert('Ошибка: ' + e.message); }
+    const { error } = await window.Lexora.sb.from('partner_ideas').insert({
+      teacher_code: me.public_code,
+      teacher_name: me.display_name || me.username,
+      idea_text
+    });
+    if (error) return alert('Ошибка: ' + error.message);
+    document.getElementById('publicIdeaText').value = '';
+    closeModal('ideaModal');
+    alert('Спасибо! Ваша идея отправлена основателю Lexora.');
   }
-
 
   async function verifyCertificate() {
     const id = document.getElementById('certInput').value.trim().toUpperCase();
     const box = document.getElementById('certResultBox');
     if (!id) return alert('Введите ID сертификата!');
     box.style.display = 'block';
-    box.innerHTML = '⏳ Проверяем документ в базе WordSprint...';
-    try {
-      const rows = await sbFetch('certificates', { query: `id=eq.${encodeURIComponent(id)}` });
-      const c = sbFirst(rows);
-      if (!c) {
-        box.style.borderColor = '#ef4444';
-        box.style.background = 'rgba(239,68,68,0.12)';
-        box.innerHTML = `❌ Сертификат с номером <b>${id}</b> не найден в реестре.`;
-        return;
-      }
-      const s = c.skills || {};
-      const shareUrl = `${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/index.html?cert=${c.id}#verify`;
-      box.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-      box.style.background = 'rgba(16, 185, 129, 0.1)';
-      box.innerHTML = `
-        <div style="font-weight:800; color:var(--accent); font-size:1.05rem;">✅ Сертификат действителен и подтверждён</div>
-        <div class="cert-grid">
-          <div><b>Кандидат:</b> ${c.full_name}</div>
-          <div><b>ID документа:</b> ${c.id}</div>
-          <div><b>Итоговый уровень:</b> ${c.cefr_level} (${c.score} / 160)</div>
-          <div><b>Дата сдачи:</b> ${c.issued_at}</div>
-          <div><b>Vocabulary / Grammar:</b> ${s.vocabulary || c.score} / ${s.grammar || c.score}</div>
-          <div><b>Listening / Production:</b> ${s.listening || c.score} / ${s.production || c.score}</div>
-        </div>
-        <button class="btn btn-secondary btn-sm" style="margin-top:12px;" onclick="navigator.clipboard.writeText('${shareUrl}'); alert('Ссылка на проверку для резюме скопирована!')">🔗 Скопировать ссылку для резюме</button>
-      `;
-    } catch (e) { box.innerHTML = '⚠️ Ошибка соединения: ' + e.message; }
+    box.innerHTML = '⏳ Проверяем документ в базе Lexora...';
+    const { data: c, error } = await window.Lexora.sb.from('certificates').select('*').eq('id', id).maybeSingle();
+    if (error || !c) {
+      box.style.borderColor = '#ef4444';
+      box.style.background = 'rgba(239,68,68,0.12)';
+      box.innerHTML = `❌ Сертификат с номером <b>${esc(id)}</b> не найден в реестре.`;
+      return;
+    }
+    const s = c.skills || {};
+    const shareUrl = `${location.origin}${location.pathname}?cert=${encodeURIComponent(c.id)}#verify`;
+    box.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+    box.style.background = 'rgba(16, 185, 129, 0.1)';
+    box.innerHTML = `
+      <div style="font-weight:800; color:var(--accent); font-size:1.05rem;">✅ Сертификат действителен и подтверждён</div>
+      <div class="cert-grid">
+        <div><b>Кандидат:</b> ${esc(c.full_name)}</div>
+        <div><b>ID документа:</b> ${esc(c.id)}</div>
+        <div><b>Язык и уровень:</b> ${esc((c.target_lang || 'en').toUpperCase())} — ${esc(c.cefr_level)} (${c.score} / 160)</div>
+        <div><b>Дата сдачи:</b> ${esc(c.issued_at || '')}</div>
+        <div><b>Vocabulary / Grammar:</b> ${esc(s.V ?? s.vocabulary ?? c.score)} / ${esc(s.G ?? s.grammar ?? c.score)}</div>
+        <div><b>Listening / Pronunciation:</b> ${esc(s.L ?? s.listening ?? c.score)} / ${esc(s.P ?? s.production ?? c.score)}</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:12px;" onclick="navigator.clipboard.writeText('${shareUrl}'); alert('Ссылка для резюме скопирована!')">🔗 Скопировать ссылку для резюме</button>`;
   }
 
   async function loadVerifiedTeachers() {
-    try {
-      const [list, reviews] = await Promise.all([
-        sbFetch('teachers', { query: 'verified=eq.true&order=created_at.desc' }),
-        sbFetch('teacher_reviews', { query: 'order=created_at.desc' })
-      ]);
-      cachedCatalog = list || [];
-      cachedReviews = reviews || [];
-      renderCatalog();
-    } catch (e) { console.error(e); }
+    const [newRes, oldRes, revRes] = await Promise.all([
+      window.Lexora.sb.from('teacher_profiles').select('*').eq('verification_status', 'approved').order('created_at', { ascending: false }),
+      window.Lexora.sb.from('teachers').select('*').eq('verified', true).order('created_at', { ascending: false }),
+      window.Lexora.sb.from('teacher_reviews').select('*').order('created_at', { ascending: false })
+    ]);
+    const mappedNew = (newRes.data || []).map(t => ({
+      code: t.partner_code || 'TCH', isSchool: t.partner_type === 'school',
+      name: t.display_title || 'Партнёр Lexora', city_format: t.city_format,
+      level: `${(t.subjects || []).join(', ').toUpperCase()} • ${t.qualifications || ''}`,
+      bio: t.bio, telegram: t.contact_link
+    }));
+    const mappedOld = (oldRes.data || []).map(t => ({
+      code: t.code, isSchool: String(t.code || '').startsWith('SCH-'),
+      name: t.name, city_format: t.city_format, level: t.level, bio: t.bio, telegram: t.telegram
+    }));
+    cachedCatalog = [...mappedNew, ...mappedOld];
+    cachedReviews = revRes.data || [];
+    renderCatalog();
   }
 
   function renderCatalog() {
     const roleFilter = document.getElementById('filterRole').value;
     const query = document.getElementById('filterSearch').value.trim().toLowerCase();
     const grid = document.getElementById('verifiedTeachersGrid');
-
     const filtered = cachedCatalog.filter(t => {
-      const isSchool = String(t.code || '').startsWith('SCH-');
-      if (roleFilter === 'school' && !isSchool) return false;
-      if (roleFilter === 'tutor' && isSchool) return false;
-      if (query) {
-        const hay = `${t.name} ${t.city_format || ''} ${t.level || ''} ${t.bio || ''}`.toLowerCase();
-        if (!hay.includes(query)) return false;
-      }
+      if (roleFilter === 'school' && !t.isSchool) return false;
+      if (roleFilter === 'tutor' && t.isSchool) return false;
+      if (query && !`${t.name} ${t.city_format || ''} ${t.level || ''} ${t.bio || ''}`.toLowerCase().includes(query)) return false;
       return true;
     });
-
     if (!filtered.length) {
       grid.innerHTML = '<p style="color:var(--muted); grid-column:1/-1; text-align:center;">По выбранным фильтрам партнёров пока не найдено.</p>';
       return;
     }
-
     grid.innerHTML = filtered.map(t => {
       const tRevs = cachedReviews.filter(r => r.teacher_code === t.code);
-      const revBlock = tRevs.length
-        ? `<details style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:0.84rem;">
-             <summary style="cursor:pointer; color:var(--primary); font-weight:600;">Отзывы учеников (${tRevs.length})</summary>
-             <div style="margin-top:6px; display:grid; gap:6px;">
-               ${tRevs.slice(0, 3).map(r => `<div style="color:var(--muted);">«${r.comment}» — <b>${r.student_name}</b> (${r.rating}/5)</div>`).join('')}
-             </div>
-           </details>`
-        : '';
-
-      return `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="background:rgba(16,185,129,0.15); color:var(--accent); padding:3px 8px; border-radius:6px; font-size:0.78rem; font-weight:700;">Проверен</span>
-            <span style="font-family:monospace; color:var(--muted); font-size:0.85rem;">${t.code}</span>
-          </div>
-          <h3>${t.name}</h3>
-          <div style="font-size:0.85rem; color:var(--primary); margin-bottom:8px;">${t.level || ''} • ${t.city_format || 'Онлайн'}</div>
-          <p style="margin-bottom:12px;">${t.bio || 'Партнёр образовательной платформы WordSprint.'}</p>
-          <div style="font-size:0.88rem; color:var(--accent); font-weight:600;">Связаться: ${t.telegram}</div>
-          ${revBlock}
-        </div>
-      `;
+      const revBlock = tRevs.length ? `<details style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:0.84rem;"><summary style="cursor:pointer; color:var(--primary); font-weight:600;">Отзывы учеников (${tRevs.length})</summary><div style="margin-top:6px; display:grid; gap:6px;">${tRevs.slice(0, 3).map(r => `<div style="color:var(--muted);">«${esc(r.comment)}» — <b>${esc(r.student_name)}</b> (${r.rating}/5)</div>`).join('')}</div></details>` : '';
+      return `<div class="card"><div style="display:flex; justify-content:space-between; align-items:center;"><span style="background:rgba(16,185,129,0.15); color:var(--accent); padding:3px 8px; border-radius:6px; font-size:0.78rem; font-weight:700;">Проверен</span><span style="font-family:monospace; color:var(--muted); font-size:0.85rem;">${esc(t.code)}</span></div><h3>${esc(t.name)}</h3><div style="font-size:0.85rem; color:var(--primary); margin-bottom:8px;">${esc(t.level || '')} • ${esc(t.city_format || 'Онлайн')}</div><p style="margin-bottom:12px;">${esc(t.bio || 'Партнёр образовательной платформы Lexora.')}</p><div style="font-size:0.88rem; color:var(--accent); font-weight:600;">Связаться: ${esc(t.telegram)}</div>${revBlock}</div>`;
     }).join('');
   }
 
+  window.addEventListener('lexora:languageChanged', initLanguageExperience);
   window.addEventListener('DOMContentLoaded', async () => {
-    initAdaptiveTest();
-    renderStory();
-    initWotd();
+    await window.LexoraUI.init();
+    await initLanguageExperience();
     switchLeaderboard('duels');
     loadVerifiedTeachers();
-
-    const me = getCurrentUserProfile();
-    if (me && me.user_id) {
-      const notifs = await sbFetch('notifications', { query: `target_id=eq.${encodeURIComponent(me.user_id)}&is_read=eq.false&select=id` });
-      if (notifs && notifs.length > 0) {
-        document.getElementById('navProfileLink').innerHTML = `Мой профиль <span class="notif-dot">${notifs.length}</span>`;
-      }
+    const pubCode = window.LexoraUI.currentBundle?.profile?.public_code;
+    if (pubCode) {
+      const { data: notifs } = await window.Lexora.sb.from('notifications').select('id').eq('target_id', pubCode).eq('is_read', false);
+      if (notifs?.length) document.getElementById('navProfileLink').innerHTML = `Мой профиль <span class="notif-dot">${notifs.length}</span>`;
     }
-
     const certParam = new URLSearchParams(window.location.search).get('cert');
-    if (certParam) {
-      document.getElementById('certInput').value = certParam.toUpperCase();
-      verifyCertificate();
-    }
+    if (certParam) { document.getElementById('certInput').value = certParam.toUpperCase(); verifyCertificate(); }
   });
 </script>
 </body>

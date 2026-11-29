@@ -4,7 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Кабинет преподавателя — Lexora</title>
-  <script src="config.js"></script>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="lexora-core.js"></script>
+  <script src="lexora-ui.js"></script>
   <style>
     :root {
       --bg: #0b0f19; --card: #131a2a; --input-bg: #0d1322; --border: #232d45;
@@ -53,35 +55,33 @@
       <a href="teachers.html" class="active">Кабинет преподавателя</a>
       <a href="groups.html">Группы</a>
       <a href="duel.html">Веб-дуэль</a>
+      <div id="lexoraLangBar"></div>
       <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️</button>
     </nav>
+    <div id="lexoraAuthBar"></div>
   </div>
 </header>
 
 <main class="container" style="padding-bottom: 60px;">
-  <!-- 1. Окно входа (только вход) -->
-  <div id="tchAuthCard" class="card" style="max-width: 460px; margin: 40px auto;">
-    <h1>Кабинет преподавателя</h1>
-    <p class="desc">Введите код кабинета (<b>TCH-XXXX</b> / <b>SCH-XXXX</b>) или Email, указанный при подаче заявки.</p>
-    <label>Код кабинета или Email</label>
-    <input type="text" id="tchLoginIdent" placeholder="Например: TCH-4812 или teacher@mail.ru">
-    <label>Пароль (минимум 6 символов)</label>
-    <input type="password" id="tchLoginPass" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') loginTeacher()">
-    <button class="btn" id="tchLoginBtn" style="width:100%;" onclick="loginTeacher()">🔑 Войти в кабинет</button>
+  <!-- 1. Экран для неавторизованных или без заявки -->
+  <div id="tchAuthCard" class="card hidden" style="max-width: 500px; margin: 40px auto; text-align:center;">
+    <h1>Кабинет преподавателя и школы</h1>
+    <p class="desc" id="tchAuthDesc">Войдите в свой аккаунт Lexora, чтобы открыть кабинет преподавателя или подать заявку партнёра.</p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;" id="tchAuthBtns">
+      <button class="btn" onclick="LexoraUI.openAuthModal('login')">🔑 Войти в аккаунт</button>
+      <a href="index.html#partners" class="btn btn-accent">🎓 Подать заявку партнёра</a>
+    </div>
   </div>
 
-  <!-- 2. Окно ожидания проверки (показывается ТОЛЬКО пока заявка не одобрена) -->
+  <!-- 2. Экран ожидания модерации -->
   <div id="tchPendingCard" class="card hidden" style="max-width: 500px; margin: 40px auto; text-align:center;">
     <div style="font-size:3rem;">⏳</div>
     <h1 style="margin-top:8px;">Заявка на проверке</h1>
-    <p class="desc">Ваша анкета <b id="pendingTchName">—</b> (<span id="pendingTchCode" style="font-family:monospace; color:var(--accent);">TCH-0000</span>) находится на модерации.</p>
-    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:16px;">Полный функционал кабинета (ученики, уроки, грамоты) откроется сразу после одобрения заявки администратором.</p>
-    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-      <button class="btn btn-accent" style="margin-top:0;" onclick="refreshTeacherDashboard()">🔄 Проверить статус</button>
-      <button class="btn btn-sec" style="margin-top:0;" onclick="logoutTeacher()">Выйти</button>
-    </div>
+    <p class="desc">Ваша анкета <b id="pendingTchName">—</b> находится на модерации у администратора Lexora.</p>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:16px;">Полный функционал кабинета (ученики, конструктор уроков, грамоты и код кабинета TCH/SCH) откроется сразу после одобрения.</p>
+    <button class="btn btn-accent" style="margin-top:0;" onclick="refreshTeacherDashboard()">🔄 Проверить статус</button>
   </div>
-  <!-- 3. Полноценный кабинет (открывается ТОЛЬКО после одобрения заявки) -->
+  <!-- 3. Полноценный кабинет (после одобрения) -->
   <div id="tchDashboard" class="hidden">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
@@ -93,51 +93,43 @@
           </div>
           <div style="color:var(--muted); font-size:0.86rem; margin-top:4px;">Код кабинета: <b id="tchDashCode" style="font-family:monospace; color:var(--accent);">TCH-0000</b></div>
         </div>
-        <button class="btn btn-sec btn-sm" onclick="logoutTeacher()">Выйти</button>
+        <button class="btn btn-sec btn-sm" onclick="refreshTeacherDashboard()">🔄 Обновить</button>
       </div>
     </div>
 
+    <!-- ПОДПИСКА LEXORA ПЛЮС + АКТИВАЦИЯ КЛЮЧА BOOSTY -->
     <div class="card" style="border: 1px solid rgba(99, 102, 241, 0.45); background: linear-gradient(135deg, rgba(99, 102, 241, 0.08), rgba(16, 185, 129, 0.06));">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <div style="flex:1; min-width:240px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div style="flex:1; min-width:260px;">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <h2 style="margin:0;">✨ Подписка «Lexora ПЛЮС»</h2>
             <span id="subStatusBadge" class="badge" style="background:var(--input-bg); color:var(--muted);">Базовый (Бесплатно)</span>
           </div>
           <p id="subStatusDesc" style="color:var(--muted); font-size:0.86rem; margin-top:4px;">
-            Уроки по ошибкам учеников в 1 клик, напоминания о ДЗ на почту, дедлайны, аналитика сложных слов, экспорт журнала в Excel и брендированные грамоты.
+            Уроки по ошибкам учеников в 1 клик, напоминания о ДЗ, дедлайны, аналитика сложных слов, экспорт журнала в Excel и брендированные грамоты.
           </p>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-accent" style="margin-top:0;" id="buyPlusBtn" onclick="startPlusSubscription()">🚀 Подключить ПЛЮС</button>
-          <button class="btn btn-sec hidden" style="margin-top:0;" id="cancelAutoRenewBtn" onclick="cancelAutoRenew()">Отменить автопродление</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="plusKeyInput" placeholder="Ключ LX-PLUS-..." style="width:200px; font-family:monospace; text-transform:uppercase;">
+          <button class="btn btn-accent" style="margin-top:0;" onclick="activatePlusKey()">🔑 Активировать ключ</button>
         </div>
       </div>
     </div>
 
+    <!-- ШТАТ ШКОЛЫ (ТОЛЬКО ДЛЯ SCH-XXXX) -->
     <div class="card hidden" id="schoolStaffCard">
       <h2>👩‍🏫 Преподаватели нашей школы (Бесплатно)</h2>
-      <p class="desc">Создайте кабинет учителю вашей школы (выдастся код <b>TCH-XXXX</b> и пароль) или привяжите уже зарегистрированного учителя.</p>
-      <div class="grid-2">
-        <div>
-          <label>Создать доступ новому учителю школы</label>
-          <input type="text" id="newStaffName" placeholder="Имя и фамилия учителя" style="margin-bottom:6px;">
-          <input type="email" id="newStaffEmail" placeholder="Email учителя" style="margin-bottom:6px;">
-          <input type="text" id="newStaffPass" placeholder="Пароль для входа (от 6 знаков)">
-          <button class="btn btn-accent btn-sm" style="margin-top:8px;" onclick="createSchoolTeacherAccount()">➕ Создать доступ учителю</button>
-        </div>
-        <div>
-          <label>Или добавить существующего учителя по коду</label>
-          <input type="text" id="linkExistingTchCode" placeholder="TCH-0000" style="text-transform:uppercase; font-family:monospace;">
-          <button class="btn btn-sec btn-sm" style="margin-top:8px;" onclick="linkExistingTeacherToSchool()">🔗 Добавить в штат школы</button>
-          <div id="schoolStaffList" style="margin-top:12px;"></div>
-        </div>
+      <p class="desc">Добавьте в штат школы уже зарегистрированного преподавателя по его коду <b>TCH-XXXX</b>.</p>
+      <div style="display:flex; gap:8px; max-width:460px;">
+        <input type="text" id="linkExistingTchCode" placeholder="TCH-0000" style="text-transform:uppercase; font-family:monospace;">
+        <button class="btn btn-sec" style="margin-top:0; white-space:nowrap;" onclick="linkExistingTeacherToSchool()">🔗 Добавить</button>
       </div>
+      <div id="schoolStaffList" style="margin-top:12px;"></div>
     </div>
 
     <div class="card hidden" id="sharedSchoolLibraryCard">
       <h2>📚 Общая база уроков школы</h2>
-      <div id="sharedSchoolLessonsList"><p style="color:var(--muted); font-size:0.88rem;">В общей базе школы пока нет уроков.</p></div>
+      <div id="sharedSchoolLessonsList"></div>
     </div>
 
     <div class="grid-2">
@@ -158,6 +150,8 @@
           <h2>🏆 Выдать именную грамоту</h2>
           <label>Имя и фамилия ученика (как в профиле)</label>
           <input type="text" id="awardStudentName" placeholder="Иван Иванов">
+          <label>ID профиля ученика (WSU-XXXX)</label>
+          <input type="text" id="awardStudentCode" placeholder="WSU-0000" style="text-transform:uppercase; font-family:monospace;">
           <label>За что выдаётся грамота</label>
           <input type="text" id="awardTitleInput" placeholder="За отличное знание лексики уровня B1">
           <button class="btn btn-accent btn-sm" style="margin-top:10px;" onclick="issueStudentAward()">🎖️ Выдать грамоту</button>
@@ -166,7 +160,7 @@
 
       <div>
         <div class="card">
-          <h2>📝 Создать новый урок</h2>
+          <h2>📝 Создать новый урок (<span id="lessonActiveLangBadge">EN</span>)</h2>
           <label>Название урока</label>
           <input type="text" id="newLessonTitle" placeholder="Например: Travel & Airport (B1)">
           <label>Режим прохождения</label>
@@ -189,158 +183,83 @@
   </div>
 </main>
 <script>
+  const esc = window.LexoraUI.esc;
+  let currentBundle = null;
   let currentTeacher = null;
 
-  window.addEventListener('DOMContentLoaded', async () => {
-    const saved = localStorage.getItem('ws_teacher_account') || localStorage.getItem('ws_pending_teacher');
-    if (saved) {
-      try {
-        currentTeacher = JSON.parse(saved);
-        await refreshTeacherDashboard();
-      } catch (e) {}
-    }
-  });
-
-  async function loginTeacher() {
-    const ident = document.getElementById('tchLoginIdent').value.trim();
-    const rawPass = document.getElementById('tchLoginPass').value.trim();
-    if (!ident) return alert('Введите код кабинета (TCH-XXXX / SCH-XXXX) или Email!');
-    if (rawPass.length < 6) return alert('Введите пароль (минимум 6 символов)!');
-
-    const btn = document.getElementById('tchLoginBtn');
-    btn.disabled = true; btn.textContent = '⏳ Входим...';
-    try {
-      const up = ident.toUpperCase();
-      const q = (up.startsWith('TCH-') || up.startsWith('SCH-'))
-        ? `code=eq.${encodeURIComponent(up)}&limit=1`
-        : `email=ilike.${encodeURIComponent(ident)}&limit=1`;
-
-      const rows = await sbFetch('teachers', { query: q });
-      const tch = sbFirst(rows);
-      if (!tch) return alert('Заявка или кабинет с таким кодом/Email не найдены.');
-
-      const hashed = typeof hashPassword === 'function' ? await hashPassword(rawPass) : rawPass;
-
-      // Если заявка была подана с главной страницы без пароля — привязываем пароль при первом входе
-      if (!tch.password) {
-        await sbFetch('teachers', { method: 'PATCH', query: `code=eq.${encodeURIComponent(tch.code)}`, body: { password: hashed } });
-        tch.password = hashed;
-      } else if (tch.password !== hashed && tch.password !== rawPass) {
-        return alert('Неверный пароль!');
-      }
-
-      currentTeacher = tch;
-      localStorage.setItem('ws_teacher_account', JSON.stringify(tch));
-      await refreshTeacherDashboard();
-    } catch (e) {
-      alert('Ошибка входа: ' + e.message);
-    } finally {
-      btn.disabled = false; btn.textContent = '🔑 Войти в кабинет';
-    }
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('lexora_theme', next);
+    document.getElementById('themeToggleBtn').textContent = next === 'light' ? '🌙' : '☀️';
+  }
+  if (localStorage.getItem('lexora_theme') === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
   }
 
-  function logoutTeacher() {
-    localStorage.removeItem('ws_teacher_account');
-    localStorage.removeItem('ws_pending_teacher');
-    location.reload();
+  window.addEventListener('DOMContentLoaded', async () => {
+    await window.LexoraUI.init();
+    updateLessonLangLabel();
+    await refreshTeacherDashboard();
+  });
+
+  window.addEventListener('lexora:languageChanged', updateLessonLangLabel);
+
+  function updateLessonLangLabel() {
+    const el = document.getElementById('lessonActiveLangBadge');
+    if (el) el.textContent = window.Lexora.Content.getActiveTargetLang().toUpperCase();
   }
 
   async function refreshTeacherDashboard() {
-    if (!currentTeacher || !currentTeacher.code) return;
-    try {
-      const rows = await sbFetch('teachers', { query: `code=eq.${encodeURIComponent(currentTeacher.code)}` });
-      const fresh = sbFirst(rows);
-      if (fresh) {
-        currentTeacher = fresh;
-        localStorage.setItem('ws_teacher_account', JSON.stringify(fresh));
-      }
-    } catch (e) {}
+    currentBundle = await window.Lexora.Auth.getCurrentUserBundle();
 
+    if (!currentBundle || !currentBundle.authUser) {
+      document.getElementById('tchAuthCard').classList.remove('hidden');
+      document.getElementById('tchPendingCard').classList.add('hidden');
+      document.getElementById('tchDashboard').classList.add('hidden');
+      return;
+    }
+
+    const tp = currentBundle.teacherProfile;
+    if (!tp) {
+      document.getElementById('tchAuthCard').classList.remove('hidden');
+      document.getElementById('tchAuthDesc').textContent = 'У вашего аккаунта ещё нет заявки преподавателя или школы. Заполните короткую анкету на главной странице.';
+      document.getElementById('tchAuthBtns').innerHTML = `<a href="index.html#partners" class="btn btn-accent">🎓 Заполнить анкету партнёра</a>`;
+      return;
+    }
+
+    currentTeacher = tp;
     document.getElementById('tchAuthCard').classList.add('hidden');
 
-    if (!currentTeacher.is_verified) {
+    if (tp.verification_status !== 'approved') {
       document.getElementById('tchDashboard').classList.add('hidden');
       document.getElementById('tchPendingCard').classList.remove('hidden');
-      document.getElementById('pendingTchName').textContent = currentTeacher.name;
-      document.getElementById('pendingTchCode').textContent = currentTeacher.code;
+      document.getElementById('pendingTchName').textContent = tp.display_title || currentBundle.profile?.display_name || 'Партнёр';
       return;
     }
 
     document.getElementById('tchPendingCard').classList.add('hidden');
     document.getElementById('tchDashboard').classList.remove('hidden');
-    document.getElementById('tchDashName').textContent = currentTeacher.name;
-    document.getElementById('tchDashCode').textContent = currentTeacher.code;
+    document.getElementById('tchDashName').textContent = tp.display_title || currentBundle.profile?.display_name || 'Преподаватель';
+    document.getElementById('tchDashCode').textContent = tp.partner_code || 'TCH-0000';
 
-    try { renderSubscriptionBanner(); } catch (e) {}
+    renderSubscriptionBanner();
 
-    const isSchool = currentTeacher.code.startsWith('SCH-');
+    const isSchool = tp.partner_type === 'school' || String(tp.partner_code || '').startsWith('SCH-');
     document.getElementById('schoolStaffCard').classList.toggle('hidden', !isSchool);
-    try {
-      if (isSchool) await loadSchoolStaffAndLibrary(currentTeacher.code);
-      else if (currentTeacher.school_code) {
-        const b = document.getElementById('tchSchoolMemberBadge');
-        b.textContent = `🏫 Преподаватель школы (${currentTeacher.school_code})`;
-        b.classList.remove('hidden');
-        await loadSchoolStaffAndLibrary(currentTeacher.school_code, true);
-      }
-    } catch (e) {}
-
-    try { await loadTeacherStudents(); } catch (e) {}
-    try { await loadTeacherLessons(); } catch (e) {}
-  }
-
-  async function createSchoolTeacherAccount() {
-    const name = document.getElementById('newStaffName').value.trim();
-    const email = document.getElementById('newStaffEmail').value.trim();
-    const rawPass = document.getElementById('newStaffPass').value.trim();
-    if (!name || !email || rawPass.length < 6) return alert('Укажите имя учителя, Email и пароль (минимум 6 символов)!');
-    const code = generateShortCode('TCH');
-    const hashed = typeof hashPassword === 'function' ? await hashPassword(rawPass) : rawPass;
-    await sbFetch('teachers', {
-      method: 'POST',
-      body: { code, name, email, password: hashed, school_code: currentTeacher.code, bio: `Преподаватель школы «${currentTeacher.name}»`, is_verified: true, is_plus: isPlusActive() }
-    });
-    if (typeof sendEmailAlert === 'function') {
-      await sendEmailAlert(email, name, `Доступ в кабинет школы «${currentTeacher.name}»`, `Ваш код: ${code}, пароль: ${rawPass}`, `${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/teachers.html`);
+    if (isSchool) {
+      await loadSchoolStaffAndLibrary(tp.partner_code);
+    } else if (tp.school_code) {
+      const b = document.getElementById('tchSchoolMemberBadge');
+      b.textContent = `🏫 Преподаватель школы (${tp.school_code})`;
+      b.classList.remove('hidden');
+      await loadSchoolStaffAndLibrary(tp.school_code, true);
     }
-    document.getElementById('newStaffName').value = '';
-    document.getElementById('newStaffEmail').value = '';
-    document.getElementById('newStaffPass').value = '';
-    alert(`✅ Кабинет создан!\nКод учителя: ${code}\nПароль: ${rawPass}`);
-    await loadSchoolStaffAndLibrary(currentTeacher.code);
+
+    await loadTeacherStudents();
+    await loadTeacherLessons();
   }
 
-  async function linkExistingTeacherToSchool() {
-    const tchCode = document.getElementById('linkExistingTchCode').value.trim().toUpperCase();
-    if (!tchCode) return alert('Введите код преподавателя (TCH-XXXX).');
-    const rows = await sbFetch('teachers', { query: `code=eq.${encodeURIComponent(tchCode)}` });
-    const tch = sbFirst(rows);
-    if (!tch) return alert('Преподаватель не найден.');
-    await sbFetch('teachers', { method: 'PATCH', query: `code=eq.${encodeURIComponent(tchCode)}`, body: { school_code: currentTeacher.code } });
-    document.getElementById('linkExistingTchCode').value = '';
-    alert(`✅ ${tch.name} добавлен в штат школы!`);
-    await loadSchoolStaffAndLibrary(currentTeacher.code);
-  }
-
-  async function loadSchoolStaffAndLibrary(schoolCode, isTeacherView = false) {
-    const staff = await sbFetch('teachers', { query: `school_code=eq.${encodeURIComponent(schoolCode)}` });
-    if (!isTeacherView) {
-      document.getElementById('schoolStaffList').innerHTML = (staff && staff.length)
-        ? staff.map(t => `<div class="list-row" style="font-size:0.84rem;"><b>${t.name}</b> • <span style="font-family:monospace; color:var(--accent);">${t.code}</span></div>`).join('')
-        : '<p style="color:var(--muted); font-size:0.84rem;">В штате пока нет учителей.</p>';
-    }
-    const codes = [schoolCode, ...(staff || []).map(t => t.code)];
-    const lessons = await sbFetch('lessons', { query: `teacher_code=in.(${codes.join(',')})&order=created_at.desc&limit=30` });
-    if (lessons && lessons.length) {
-      document.getElementById('sharedSchoolLibraryCard').classList.remove('hidden');
-      document.getElementById('sharedSchoolLessonsList').innerHTML = lessons.map(l => `
-        <div class="list-row" style="display:flex; justify-content:space-between; align-items:center;">
-          <div><b>${l.title}</b> • <b style="font-family:monospace; color:var(--accent);">${l.code}</b></div>
-          <a href="lesson.html?code=${l.code}" target="_blank" class="btn btn-sec btn-sm">▶ Открыть</a>
-        </div>
-      `).join('');
-    }
-  }
   function isPlusActive() {
     if (!currentTeacher || !currentTeacher.is_plus) return false;
     if (currentTeacher.plus_until && new Date() > new Date(currentTeacher.plus_until)) return false;
@@ -348,31 +267,70 @@
   }
 
   function checkPlusAccess() {
-    if (!isPlusActive()) { alert('Функция доступна в подписке «Lexora ПЛЮС».'); return false; }
+    if (!isPlusActive()) {
+      alert('Эта функция доступна по подписке «Lexora ПЛЮС». Активируйте ключ с Boosty!');
+      return false;
+    }
     return true;
   }
 
   function renderSubscriptionBanner() {
-    const isSchool = currentTeacher.code.startsWith('SCH-');
-    const price = isSchool ? 1490 : 490;
-    const planLabel = isSchool ? 'Школа ПЛЮС' : 'Репетитор ПЛЮС';
     const badge = document.getElementById('subStatusBadge');
     const desc = document.getElementById('subStatusDesc');
-    const buyBtn = document.getElementById('buyPlusBtn');
-    const cancelBtn = document.getElementById('cancelAutoRenewBtn');
-
     if (isPlusActive()) {
-      badge.textContent = `💎 Активен (${planLabel})`;
+      badge.textContent = '💎 Активен (Lexora ПЛЮС)';
       badge.style.background = 'rgba(16, 185, 129, 0.2)';
       badge.style.color = 'var(--accent)';
       const dateStr = currentTeacher.plus_until ? new Date(currentTeacher.plus_until).toLocaleDateString('ru-RU') : 'активен';
-      desc.textContent = currentTeacher.auto_renew ? `Активна до ${dateStr}. Автопродление (${price} ₽/мес) включено.` : `Активна до ${dateStr}.`;
-      buyBtn.textContent = `🔄 Продлить (${price} ₽)`;
-      cancelBtn.classList.toggle('hidden', !currentTeacher.auto_renew);
+      desc.textContent = `Подписка активна до ${dateStr}. Все премиум-инструменты аналитики и генерации уроков открыты.`;
     } else {
       badge.textContent = 'Базовый (Бесплатно)';
-      buyBtn.textContent = `🚀 Подключить ${planLabel} (${price} ₽/мес)`;
-      cancelBtn.classList.add('hidden');
+    }
+  }
+
+  async function activatePlusKey() {
+    const key = document.getElementById('plusKeyInput').value.trim().toUpperCase();
+    if (!key) return alert('Введите ключ подписки (LX-PLUS-...)!');
+    try {
+      const res = await window.Lexora.Auth.redeemPlusKey(key);
+      if (!res?.success) return alert('❌ ' + (res?.error || 'Не удалось активировать ключ'));
+      document.getElementById('plusKeyInput').value = '';
+      alert('🎉 Подписка «Lexora ПЛЮС» успешно активирована!');
+      await refreshTeacherDashboard();
+    } catch (e) {
+      alert('Ошибка активации: ' + e.message);
+    }
+  }
+  async function linkExistingTeacherToSchool() {
+    const tchCode = document.getElementById('linkExistingTchCode').value.trim().toUpperCase();
+    if (!tchCode) return alert('Введите код преподавателя (TCH-XXXX).');
+    const { data: tch } = await window.Lexora.sb.from('teacher_profiles').select('*').eq('partner_code', tchCode).maybeSingle();
+    if (!tch) return alert('Преподаватель с таким кодом не найден.');
+
+    const { error } = await window.Lexora.sb.from('teacher_profiles').update({ school_code: currentTeacher.partner_code }).eq('user_id', tch.user_id);
+    if (error) return alert('Ошибка: ' + error.message);
+    document.getElementById('linkExistingTchCode').value = '';
+    alert(`✅ ${tch.display_title} добавлен в штат школы!`);
+    await loadSchoolStaffAndLibrary(currentTeacher.partner_code);
+  }
+
+  async function loadSchoolStaffAndLibrary(schoolCode, isTeacherView = false) {
+    const { data: staff } = await window.Lexora.sb.from('teacher_profiles').select('*').eq('school_code', schoolCode);
+    if (!isTeacherView) {
+      document.getElementById('schoolStaffList').innerHTML = staff?.length
+        ? staff.map(t => `<div class="list-row" style="font-size:0.84rem;"><b>${esc(t.display_title)}</b> • <span style="font-family:monospace; color:var(--accent);">${esc(t.partner_code)}</span></div>`).join('')
+        : '<p style="color:var(--muted); font-size:0.84rem;">В штате пока нет учителей.</p>';
+    }
+    const codes = [schoolCode, ...(staff || []).map(t => t.partner_code)].filter(Boolean);
+    const { data: lessons } = await window.Lexora.sb.from('lessons').select('*').order('created_at', { ascending: false }).limit(50);
+    const schoolLessons = (lessons || []).filter(l => codes.includes(l.teacher_code));
+    if (schoolLessons.length) {
+      document.getElementById('sharedSchoolLibraryCard').classList.remove('hidden');
+      document.getElementById('sharedSchoolLessonsList').innerHTML = schoolLessons.map(l => `
+        <div class="list-row" style="display:flex; justify-content:space-between; align-items:center;">
+          <div><b>${esc(l.title)}</b> • <b style="font-family:monospace; color:var(--accent);">${esc(l.code)}</b></div>
+          <a href="lesson.html?code=${encodeURIComponent(l.code)}" target="_blank" class="btn btn-sec btn-sm">▶ Открыть</a>
+        </div>`).join('');
     }
   }
 
@@ -380,140 +338,177 @@
     const student_name = document.getElementById('newStudentName').value.trim();
     const group_name = document.getElementById('newStudentGroup').value.trim() || 'Общая группа';
     if (!student_name) return alert('Введите имя ученика!');
-    const student_code = generateShortCode('STU');
-    await sbFetch('teacher_students', { method: 'POST', body: { teacher_code: currentTeacher.code, student_name, group_name, student_code } });
+    const student_code = 'STU-' + Math.floor(1000 + Math.random() * 9000);
+    const { error } = await window.Lexora.sb.from('teacher_students').insert({
+      teacher_code: currentTeacher.partner_code,
+      student_name,
+      group_name,
+      student_code
+    });
+    if (error) return alert('Ошибка: ' + error.message);
     document.getElementById('newStudentName').value = '';
-    alert(`Ученик добавлен! Код ученика: ${student_code}`);
+    alert(`✅ Ученик добавлен! Код для привязки: ${student_code}`);
     await loadTeacherStudents();
   }
 
   async function loadTeacherStudents() {
-    const rows = await sbFetch('teacher_students', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}&order=created_at.desc` });
+    const { data: rows } = await window.Lexora.sb.from('teacher_students').select('*').eq('teacher_code', currentTeacher.partner_code).order('created_at', { ascending: false });
     const box = document.getElementById('teacherStudentsList');
-    box.innerHTML = (rows && rows.length) ? rows.map(s => `
+    box.innerHTML = rows?.length ? rows.map(s => `
       <div class="list-row" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <div><b>${s.student_name}</b> <span style="color:var(--muted); font-size:0.82rem;">(${s.group_name || 'Общая'})</span>
-        <div style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Код: ${s.student_code || '—'}</div></div>
-        <button class="btn btn-sec btn-sm" onclick="createMistakesLessonForStudent('${s.student_name.replace(/'/g, "\\'")}')">🧠 Урок по ошибкам</button>
-      </div>
-    `).join('') : '<p style="color:var(--muted); font-size:0.88rem;">Список учеников пуст.</p>';
+        <div><b>${esc(s.student_name)}</b> <span style="color:var(--muted); font-size:0.82rem;">(${esc(s.group_name || 'Общая')})</span>
+        <div style="font-size:0.8rem; color:var(--accent); font-family:monospace;">Код: ${esc(s.student_code || s.user_id || '—')}</div></div>
+        <button class="btn btn-sec btn-sm" onclick="createMistakesLessonForStudent('${esc(s.student_name)}')">🧠 Урок по ошибкам</button>
+      </div>`).join('') : '<p style="color:var(--muted); font-size:0.88rem;">Список учеников пуст.</p>';
   }
-
   async function createTeacherLesson() {
     const title = document.getElementById('newLessonTitle').value.trim();
     const mode = document.getElementById('newLessonMode').value;
     const raw = document.getElementById('newLessonWordsRaw').value.trim();
     if (!title || !raw) return alert('Укажите название и слова!');
+
     const words = raw.split('\n').map(l => {
       const p = l.split(/[-—–]/);
       return p.length < 2 ? null : { en: p.at(0).trim(), ru: p.slice(1).join('-').trim() };
     }).filter(Boolean);
-    if (!words.length) return alert('Формат: слово - перевод');
-    const code = generateShortCode('LSN');
-    await sbFetch('lessons', { method: 'POST', body: { code, teacher_code: currentTeacher.code, title, mode, words, lesson_status: 'active' } });
+
+    if (!words.length) return alert('Формат каждой строки: слово - перевод');
+    const code = 'LSN-' + Math.floor(1000 + Math.random() * 9000);
+    const lang = window.Lexora.Content.getActiveTargetLang();
+
+    const { error } = await window.Lexora.sb.from('lessons').insert({
+      code,
+      teacher_code: currentTeacher.partner_code,
+      title: `[${lang.toUpperCase()}] ${title}`,
+      mode,
+      words,
+      lesson_status: 'active'
+    });
+    if (error) return alert('Ошибка создания урока: ' + error.message);
+
     document.getElementById('newLessonTitle').value = '';
     document.getElementById('newLessonWordsRaw').value = '';
-    alert(`✅ Урок создан! Код: ${code}`);
+    alert(`✅ Урок создан! Код урока: ${code}`);
     await loadTeacherLessons();
   }
 
   async function loadTeacherLessons() {
-    const rows = await sbFetch('lessons', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}&order=created_at.desc` });
+    const { data: rows } = await window.Lexora.sb.from('lessons').select('*').eq('teacher_code', currentTeacher.partner_code).order('created_at', { ascending: false });
     const box = document.getElementById('teacherLessonsList');
-    box.innerHTML = (rows && rows.length) ? rows.map(l => `
+    box.innerHTML = rows?.length ? rows.map(l => `
       <div class="list-row">
-        <div style="display:flex; justify-content:space-between;"><b>${l.title}</b><span style="font-family:monospace; color:var(--accent); font-weight:700;">${l.code}</span></div>
+        <div style="display:flex; justify-content:space-between;"><b>${esc(l.title)}</b><span style="font-family:monospace; color:var(--accent); font-weight:700;">${esc(l.code)}</span></div>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;">
-          <a href="lesson.html?code=${l.code}" target="_blank" class="btn btn-sec btn-sm">▶ Открыть</a>
-          <button class="btn btn-sec btn-sm" onclick="remindPendingStudents('${l.code}', '${l.title.replace(/'/g, "\\'")}')">🔔 Напомнить</button>
-          <button class="btn btn-sec btn-sm" onclick="setLessonDeadline('${l.code}')">⏳ Дедлайн</button>
-          <button class="btn btn-sec btn-sm" onclick="showLessonHardestWords('${l.code}', '${l.title.replace(/'/g, "\\'")}')">📊 Сложные</button>
+          <a href="lesson.html?code=${encodeURIComponent(l.code)}" target="_blank" class="btn btn-sec btn-sm">▶ Открыть</a>
+          <button class="btn btn-sec btn-sm" onclick="remindPendingStudents('${esc(l.code)}', '${esc(l.title)}')">🔔 Напомнить</button>
+          <button class="btn btn-sec btn-sm" onclick="setLessonDeadline('${esc(l.code)}')">⏳ Дедлайн</button>
+          <button class="btn btn-sec btn-sm" onclick="showLessonHardestWords('${esc(l.code)}', '${esc(l.title)}')">📊 Сложные</button>
         </div>
-      </div>
-    `).join('') : '<p style="color:var(--muted); font-size:0.88rem;">Уроков пока нет.</p>';
+      </div>`).join('') : '<p style="color:var(--muted); font-size:0.88rem;">Уроков пока нет.</p>';
   }
 
   async function issueStudentAward() {
     const student_name = document.getElementById('awardStudentName').value.trim();
+    const student_code = document.getElementById('awardStudentCode').value.trim().toUpperCase();
     const award_title = document.getElementById('awardTitleInput').value.trim();
-    if (!student_name || !award_title) return alert('Заполните оба поля!');
-    const issuer = (isPlusActive() && currentTeacher.code.startsWith('SCH-')) ? `Школа «${currentTeacher.name}»` : currentTeacher.name;
-    await sbFetch('student_awards', { method: 'POST', body: { teacher_code: currentTeacher.code, teacher_name: issuer, student_name, award_title } });
+    if (!student_name || !award_title) return alert('Заполните имя ученика и текст грамоты!');
+
+    const isSchool = currentTeacher.partner_type === 'school' || String(currentTeacher.partner_code || '').startsWith('SCH-');
+    const issuer = (isPlusActive() && isSchool) ? `Школа «${currentTeacher.display_title}»` : (currentTeacher.display_title || 'Преподаватель Lexora');
+
+    const { error } = await window.Lexora.sb.from('student_awards').insert({
+      teacher_code: currentTeacher.partner_code,
+      teacher_name: issuer,
+      student_name,
+      student_code: student_code || null,
+      award_title
+    });
+    if (error) return alert('Ошибка: ' + error.message);
+
+    if (student_code) {
+      await window.Lexora.sb.from('notifications').insert({
+        target_id: student_code,
+        title: '🏆 Новая именная грамота!',
+        body: `${issuer} наградил(а) вас грамотой: «${award_title}»`,
+        link: 'profile.html'
+      });
+    }
+
     document.getElementById('awardStudentName').value = '';
+    document.getElementById('awardStudentCode').value = '';
     document.getElementById('awardTitleInput').value = '';
     alert(`🏆 Грамота выдана ученику ${student_name}!`);
   }
   async function createMistakesLessonForStudent(studentName) {
     if (!checkPlusAccess()) return;
-    const res = await sbFetch('lesson_results', { query: `student_name=ilike.${encodeURIComponent(studentName)}&order=created_at.desc&limit=20` });
+    const { data: res } = await window.Lexora.sb.from('lesson_results').select('*').order('created_at', { ascending: false }).limit(50);
+    const mine = (res || []).filter(r => String(r.student_name || '').toLowerCase() === studentName.toLowerCase());
     const set = new Set();
-    (res || []).forEach(r => { if (Array.isArray(r.mistakes)) r.mistakes.forEach(w => set.add(String(w).trim())); });
-    if (!set.size) return alert('Ошибок пока не зафиксировано!');
-    const code = generateShortCode('ERR');
-    await sbFetch('lessons', { method: 'POST', body: { code, teacher_code: currentTeacher.code, title: `Ошибки: ${studentName}`, mode: 'translate', words: Array.from(set).map(en => ({ en, ru: 'перевод' })), lesson_status: 'active' } });
+    mine.forEach(r => { if (Array.isArray(r.mistakes)) r.mistakes.forEach(w => set.add(String(w).trim())); });
+    if (!set.size) return alert('У этого ученика пока не зафиксировано ошибок!');
+
+    const code = 'ERR-' + Math.floor(1000 + Math.random() * 9000);
+    await window.Lexora.sb.from('lessons').insert({
+      code,
+      teacher_code: currentTeacher.partner_code,
+      title: `Работа над ошибками: ${studentName}`,
+      mode: 'translate',
+      words: Array.from(set).map(en => ({ en, ru: 'перевод' })),
+      lesson_status: 'active'
+    });
     alert(`✅ Урок по ошибкам создан (код: ${code})!`);
     await loadTeacherLessons();
   }
 
   async function remindPendingStudents(lessonCode, lessonTitle) {
     if (!checkPlusAccess()) return;
-    const students = await sbFetch('teacher_students', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}` });
-    const results = await sbFetch('lesson_results', { query: `lesson_code=eq.${encodeURIComponent(lessonCode)}` });
-    const done = new Set((results || []).map(r => r.student_name.trim().toLowerCase()));
-    const pending = (students || []).filter(s => s.user_id && !done.has(s.student_name.trim().toLowerCase()));
-    if (!pending.length) return alert('Все привязанные ученики уже сдали урок!');
-    for (const s of pending) await sendAppNotification(s.user_id, `⏰ Напоминание: ${lessonTitle}`, `Пройдите урок «${lessonTitle}».`, `${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/lesson.html?code=${lessonCode}`);
+    const [stRes, resRes] = await Promise.all([
+      window.Lexora.sb.from('teacher_students').select('*').eq('teacher_code', currentTeacher.partner_code),
+      window.Lexora.sb.from('lesson_results').select('student_name').eq('lesson_code', lessonCode)
+    ]);
+    const done = new Set((resRes.data || []).map(r => String(r.student_name || '').trim().toLowerCase()));
+    const pending = (stRes.data || []).filter(s => s.user_id && !done.has(String(s.student_name || '').trim().toLowerCase()));
+    if (!pending.length) return alert('Все привязанные ученики уже сдали этот урок!');
+
+    for (const s of pending) {
+      await window.Lexora.sb.from('notifications').insert({
+        target_id: s.user_id,
+        title: `⏰ Напоминание об уроке: ${lessonTitle}`,
+        body: `Преподаватель напоминает пройти урок «${lessonTitle}».`,
+        link: `lesson.html?code=${encodeURIComponent(lessonCode)}`
+      });
+    }
     alert(`🔔 Напоминание отправлено (${pending.length} чел.)!`);
   }
 
   async function setLessonDeadline(lessonCode) {
     if (!checkPlusAccess()) return;
-    const h = parseInt(prompt('Через сколько часов закрыть приём? (0 — снять):', '48'), 10);
+    const h = parseInt(prompt('Через сколько часов закрыть приём ответов? (0 — снять ограничение):', '48'), 10);
     if (isNaN(h) || h < 0) return;
-    await sbFetch('lessons', { method: 'PATCH', query: `code=eq.${encodeURIComponent(lessonCode)}`, body: { deadline_at: h === 0 ? null : new Date(Date.now() + h * 3600000).toISOString() } });
+    await window.Lexora.sb.from('lessons').update({
+      deadline_at: h === 0 ? null : new Date(Date.now() + h * 3600000).toISOString()
+    }).eq('code', lessonCode);
     alert('⏳ Дедлайн обновлён!');
     await loadTeacherLessons();
   }
 
   async function showLessonHardestWords(lessonCode, lessonTitle) {
     if (!checkPlusAccess()) return;
-    const results = await sbFetch('lesson_results', { query: `lesson_code=eq.${encodeURIComponent(lessonCode)}` });
+    const { data: results } = await window.Lexora.sb.from('lesson_results').select('mistakes').eq('lesson_code', lessonCode);
     const counts = {};
     (results || []).forEach(r => { if (Array.isArray(r.mistakes)) r.mistakes.forEach(w => { counts[w] = (counts[w] || 0) + 1; }); });
     const top = Object.entries(counts).sort((a, b) => b.at(1) - a.at(1)).slice(0, 5);
-    alert(top.length ? `📊 Сложные слова (${lessonTitle}):\n\n` + top.map((x, i) => `${i + 1}. ${x.at(0)} (${x.at(1)} ош.)`).join('\n') : 'Ошибок нет!');
+    alert(top.length ? `📊 Самые сложные слова (${lessonTitle}):\n\n` + top.map((x, i) => `${i + 1}. ${x.at(0)} (${x.at(1)} ош.)`).join('\n') : 'Ошибок пока нет!');
   }
 
   async function exportGradebookCsv() {
     if (!checkPlusAccess()) return;
-    const students = await sbFetch('teacher_students', { query: `teacher_code=eq.${encodeURIComponent(currentTeacher.code)}` });
-    const rows = ['Ученик;Группа;Код ученика', ...(students || []).map(st => `${st.student_name};${st.group_name || 'Общая'};${st.student_code || '—'}`)];
+    const { data: students } = await window.Lexora.sb.from('teacher_students').select('*').eq('teacher_code', currentTeacher.partner_code);
+    const rows = ['Ученик;Группа;Код ученика', ...(students || []).map(st => `${st.student_name};${st.group_name || 'Общая'};${st.student_code || st.user_id || '—'}`)];
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
-    a.download = `Lexora_Журнал_${currentTeacher.code}.csv`;
+    a.download = `Lexora_Журнал_${currentTeacher.partner_code}.csv`;
     a.click();
-  }
-
-  async function startPlusSubscription() {
-    const isSchool = currentTeacher.code.startsWith('SCH-');
-    const fnUrl = WS_CONFIG.SUPABASE_URL.replace('/rest/v1/', '/functions/v1/yookassa-pay');
-    try {
-      const res = await fetch(fnUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${WS_CONFIG.SUPABASE_KEY}` },
-        body: JSON.stringify({ action: 'create_payment', teacher_code: currentTeacher.code, teacher_email: currentTeacher.email, plan_name: isSchool ? 'school_plus' : 'tutor_plus', amount: isSchool ? 1490 : 490 })
-      });
-      const data = await res.json();
-      if (data && data.confirmation_url) window.location.href = data.confirmation_url;
-      else throw new Error(data.error || 'Платёжный модуль ожидает ключи ЮKassa');
-    } catch (e) { alert(e.message); }
-  }
-
-  async function cancelAutoRenew() {
-    if (!confirm('Отключить ежемесячное автопродление?')) return;
-    await sbFetch('teachers', { method: 'PATCH', query: `code=eq.${encodeURIComponent(currentTeacher.code)}`, body: { auto_renew: false } });
-    alert('Автопродление отключено.');
-    await refreshTeacherDashboard();
   }
 </script>
 </body>

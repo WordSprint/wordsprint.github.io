@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Мой профиль — WordSprint</title>
-  <script src="config.js"></script>
+  <title>Мой профиль — Lexora</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="lexora-core.js"></script>
+  <script src="lexora-ui.js"></script>
   <style>
     :root {
       --bg: #0b0f19; --card: #131a2a; --input-bg: #0d1322; --border: #232d45;
@@ -36,9 +38,6 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-sec { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 7px 11px; font-size: 0.82rem; margin-top: 0; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tab-btn { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--input-bg); color: var(--muted); font-weight: 700; cursor: pointer; }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .prof-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
     .avatar { width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .rank-bar-bg { width: 100%; height: 8px; background: var(--input-bg); border: 1px solid var(--border); border-radius: 999px; overflow: hidden; margin-top: 6px; }
@@ -60,54 +59,37 @@
 <body>
 <header>
   <div class="container nav">
-    <a href="index.html" class="logo">⚡ WordSprint</a>
+    <a href="index.html" class="logo">⚡ Lexora</a>
     <nav class="nav-links">
       <a href="index.html">Главная</a>
       <a href="profile.html" class="active">Мой профиль</a>
       <a href="teachers.html">Кабинет преподавателя</a>
       <a href="groups.html">Группы</a>
       <a href="duel.html">Веб-дуэль</a>
+      <div id="lexoraLangBar"></div>
       <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️</button>
     </nav>
+    <div id="lexoraAuthBar"></div>
   </div>
 </header>
 
 <main class="container" style="padding-bottom: 60px;">
-  <div id="authSection" class="card hidden" style="max-width: 480px; margin: 36px auto;">
-    <h1>Единый профиль WordSprint</h1>
-    <p class="desc" id="authReturnHint">Создайте профиль за 5 секунд или войдите по ID из мобильного приложения.</p>
-
-    <div class="tabs">
-      <button class="tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">🔑 Войти</button>
-      <button class="tab-btn" id="tabRegBtn" onclick="switchAuthTab('register')">✨ Создать профиль</button>
-    </div>
-
-    <div id="loginFormBox">
-      <label>Ваш ID (WSU-XXXX) или Никнейм</label>
-      <input type="text" id="loginIdOrNick" placeholder="Например: WSU-4812">
-      <label>Пароль</label>
-<input type="password" id="loginPin" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') loginProfile()">
-
-      <button class="btn" id="loginBtn" style="width:100%;" onclick="loginProfile()">🚀 Войти в профиль</button>
-    </div>
-
-    <div id="registerFormBox" class="hidden">
-      <label>Придумайте уникальный Никнейм</label>
-      <input type="text" id="regNick" placeholder="Введите никнейм">
-      <label>Придумайте надёжный пароль (минимум 6 символов)</label>
-<input type="password" id="regPin" placeholder="Буквы, цифры или символы (от 6 знаков)">
-
-      <label>Email для уведомлений (необязательно)</label>
-      <input type="email" id="regEmail" placeholder="name@example.com">
-      <button class="btn btn-accent" id="regBtn" style="width:100%;" onclick="registerProfile()">✨ Создать профиль</button>
+  <!-- ЭКРАН ДЛЯ НЕАВТОРИЗОВАННЫХ ПОЛЬЗОВАТЕЛЕЙ -->
+  <div id="authSection" class="card hidden" style="max-width: 480px; margin: 42px auto; text-align:center;">
+    <h1>Единый профиль Lexora</h1>
+    <p class="desc">Войдите по Email или создайте новый защищённый аккаунт. Если у вас уже был старый ID (WSU-XXXX), вы сможете перенести весь опыт (XP) в один клик.</p>
+    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+      <button class="btn" onclick="LexoraUI.openAuthModal('login')">🔑 Войти в аккаунт</button>
+      <button class="btn btn-accent" onclick="LexoraUI.openAuthModal('register')">✨ Создать профиль</button>
     </div>
   </div>
 
+  <!-- ДАШБОРД ПРОФИЛЯ -->
   <div id="profileDashboard" class="hidden">
     <div class="card">
       <div class="prof-top">
         <div style="display:flex; align-items:center; gap:14px;">
-          <div class="avatar" id="profAvatar">W</div>
+          <div class="avatar" id="profAvatar">L</div>
           <div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <h1 id="profNickname" style="margin:0;">—</h1>
@@ -119,6 +101,7 @@
         </div>
 
         <div id="ownerActions" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-accent btn-sm" onclick="LexoraUI.openAuthModal('migrate')">🔄 Перенести WSU</button>
           <button class="btn btn-sec btn-sm" onclick="openProfileSettingsModal()">⚙️ Настройки</button>
           <button class="btn btn-sec btn-sm" onclick="copyMyProfileLink()">🔗 Ссылка</button>
           <button class="btn btn-sec btn-sm" onclick="logoutProfile()">Выйти</button>
@@ -138,12 +121,24 @@
       </div>
 
       <div class="stats-4">
-        <div class="stat-box"><b id="statXp">0 XP</b><span>Опыт в WordSprint</span></div>
+        <div class="stat-box"><b id="statXp">0 XP</b><span>Общий опыт в Lexora</span></div>
         <div class="stat-box"><b id="statStreak">1 дн.</b><span>Ударный режим</span></div>
         <div class="stat-box"><b id="statWins">0</b><span>Побед в дуэлях</span></div>
         <div class="stat-box"><b id="statCert">Нет</b><span>Сертификат CEFR</span></div>
       </div>
     </div>
+    <!-- НОВЫЙ БЛОК: ПРОГРЕСС ПО ЯЗЫКАМ И ЭКЗАМЕНЫ CEFR -->
+    <div class="grid-2" id="languagesAndExamsGrid">
+      <div class="card">
+        <h2>🌍 Мои языки и уровни</h2>
+        <div id="myLanguagesList"><p style="color:var(--muted); font-size:0.9rem;">Выберите язык в шапке и начните тренировку!</p></div>
+      </div>
+      <div class="card">
+        <h2>🎓 История тестов и экзаменов CEFR</h2>
+        <div id="myExamsList"><p style="color:var(--muted); font-size:0.9rem;">Вы ещё не проходили экзамен CEFR.</p></div>
+      </div>
+    </div>
+
     <div class="grid-2">
       <div class="card" id="notificationsCard">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px;">
@@ -176,7 +171,7 @@
       <div>
         <div class="card" id="schoolLinkCard">
           <h2>🎓 Привязка к репетитору или школе</h2>
-          <p class="desc" id="schoolStatusInfo">Если вы занимаетесь с преподавателем на WordSprint, введите его код для получения заданий.</p>
+          <p class="desc" id="schoolStatusInfo">Если вы занимаетесь с преподавателем на Lexora, введите его код для получения заданий.</p>
           <label>Код преподавателя / школы (TCH-XXXX или SCH-XXXX)</label>
           <input type="text" id="bindTeacherCode" placeholder="TCH-0000" style="text-transform:uppercase; font-family:monospace;">
           <label>Ваш код ученика (если выдал учитель, STU-XXXX)</label>
@@ -185,13 +180,6 @@
           <input type="text" id="bindFullName" placeholder="Иван Иванов">
           <button class="btn" onclick="bindTeacherCode()">🔗 Привязаться к преподавателю</button>
           <div id="assignedLessonsList" style="margin-top:14px;"></div>
-        </div>
-
-        <div class="card" id="syncXpCard">
-          <h2>📲 Офлайн-синхронизация из приложения</h2>
-          <p class="desc">Вставьте короткий код из мобильного приложения, если тренировались без интернета:</p>
-          <input type="text" id="shortXpCodeInput" placeholder="X0-13" style="text-transform:uppercase; font-family:monospace; font-weight:700;">
-          <button class="btn btn-accent" onclick="applyShortXpCode()">🔄 Обновить опыт (XP)</button>
         </div>
       </div>
     </div>
@@ -204,363 +192,295 @@
       <h2 style="margin:0;">⚙️ Настройки профиля</h2>
       <button onclick="closeProfileSettingsModal()" style="background:none; border:none; color:var(--muted); font-size:1.2rem; cursor:pointer;">✕</button>
     </div>
+    <label>Отображаемое имя / Никнейм</label>
+    <input type="text" id="setProfName" maxlength="40" placeholder="Ваше имя">
     <label>Короткий статус (виден в вашем профиле)</label>
     <input type="text" id="setProfBio" maxlength="80" placeholder="Например: Готовлюсь к B2 First">
-    <label>Email для уведомлений (дуэли, ДЗ, грамоты)</label>
-    <input type="email" id="setProfEmail" placeholder="name@example.com">
-    <label>Новый пароль (от 6 символов, оставьте пустым чтобы не менять)</label>
-<input type="password" id="setProfNewPin" placeholder="Новый пароль">
-
     <button class="btn btn-accent" style="width:100%; margin-top:16px;" onclick="saveProfileSettings()">💾 Сохранить изменения</button>
   </div>
 </div>
 <script>
-  let myProfile = null;
-  let viewedProfile = null;
+  const esc = window.LexoraUI.esc;
+  let myBundle = null;
   let returnTargetUrl = '';
 
-  function switchAuthTab(tab) {
-    document.getElementById('tabLoginBtn').classList.toggle('active', tab === 'login');
-    document.getElementById('tabRegBtn').classList.toggle('active', tab === 'register');
-    document.getElementById('loginFormBox').classList.toggle('hidden', tab !== 'login');
-    document.getElementById('registerFormBox').classList.toggle('hidden', tab !== 'register');
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('lexora_theme', next);
+    document.getElementById('themeToggleBtn').textContent = next === 'light' ? '🌙' : '☀️';
+  }
+  if (localStorage.getItem('lexora_theme') === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+
+  function getRankProgress(xp) {
+    const tiers = [
+      { min: 0, max: 150, title: 'Новичок', nextTitle: 'Ученик' },
+      { min: 150, max: 500, title: 'Ученик', nextTitle: 'Спринтер' },
+      { min: 500, max: 1800, title: 'Спринтер', nextTitle: 'Знаток' },
+      { min: 1800, max: 5000, title: 'Знаток', nextTitle: 'Мастер' },
+      { min: 5000, max: 15000, title: 'Мастер', nextTitle: 'Легенда' },
+      { min: 15000, max: 999999, title: 'Легенда', nextTitle: null }
+    ];
+    const t = tiers.find(x => xp >= x.min && xp < x.max) || tiers[tiers.length - 1];
+    if (!t.nextTitle) return { title: t.title, nextTitle: null, pct: 100, label: `${xp} XP (Максимум)` };
+    const pct = Math.min(100, Math.max(4, Math.round(((xp - t.min) / (t.max - t.min)) * 100)));
+    return { title: t.title, nextTitle: t.nextTitle, pct, label: `${xp} / ${t.max} XP до «${t.nextTitle}»` };
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
+    await window.LexoraUI.init();
     const p = new URLSearchParams(window.location.search);
     const viewId = p.get('view');
     returnTargetUrl = p.get('return') || '';
-    myProfile = getCurrentUserProfile();
+    myBundle = window.LexoraUI.currentBundle;
 
-    if (viewId && (!myProfile || myProfile.user_id !== viewId)) {
-      await loadPublicProfile(viewId);
+    if (viewId && (!myBundle?.profile || myBundle.profile.public_code !== viewId.toUpperCase())) {
+      await loadPublicProfile(viewId.toUpperCase());
       return;
     }
 
-    if (myProfile && myProfile.user_id) {
-      if (returnTargetUrl) { window.location.href = returnTargetUrl; return; }
-      await refreshMyProfile();
+    if (myBundle && myBundle.profile) {
+      if (returnTargetUrl) { location.href = returnTargetUrl; return; }
+      await renderOwnDashboard(myBundle);
     } else {
       document.getElementById('authSection').classList.remove('hidden');
-      if (returnTargetUrl) {
-        document.getElementById('authReturnHint').textContent = 'Сразу после создания профиля или входа вы автоматически вернётесь в выбранный раздел!';
-        switchAuthTab('register');
-      }
     }
   });
 
-    async function registerProfile() {
-    const nickname = document.getElementById('regNick').value.trim();
-    const rawPass = document.getElementById('regPin').value.trim();
-    const email = document.getElementById('regEmail').value.trim();
-    if (!nickname) return alert('Введите уникальный никнейм!');
-    if (rawPass.length < 6) return alert('Пароль должен содержать минимум 6 символов (используйте буквы и цифры)!');
-
-    const btn = document.getElementById('regBtn');
-    btn.disabled = true; btn.textContent = '⏳ Создаём...';
-    try {
-      const user_id = generateShortCode('WSU');
-      const hashedPin = await hashPassword(rawPass);
-      const rows = await sbFetch('profiles', {
-        method: 'POST',
-        body: { user_id, nickname, pin: hashedPin, email, bio: '', xp: 0, streak: 1, duel_wins: 0 }
-      });
-      const created = sbFirst(rows);
-      if (created && created.user_id) {
-        localStorage.setItem('ws_user_profile', JSON.stringify(created));
-        myProfile = created;
-        alert(`Профиль создан! Ваш единый ID: ${user_id}`);
-        if (returnTargetUrl) { window.location.href = returnTargetUrl; return; }
-        await refreshMyProfile();
-      }
-    } catch (e) {
-      if (String(e.message).includes('23505') || String(e.message).includes('unique')) {
-        alert('Этот никнейм уже занят! Выберите другой или войдите во вкладке «Войти».');
-      } else alert('Ошибка регистрации: ' + e.message);
-    } finally {
-      btn.disabled = false; btn.textContent = '✨ Создать профиль';
+   window.addEventListener('lexora:authUpdated', async (e) => {
+    if (e.detail && e.detail.profile) {
+      myBundle = e.detail;
+      await renderOwnDashboard(myBundle);
     }
+  });
+
+
+  async function logoutProfile() {
+    await window.Lexora.Auth.signOut();
+    location.href = 'profile.html';
   }
-
-  async function loginProfile() {
-    const val = document.getElementById('loginIdOrNick').value.trim();
-    const rawPass = document.getElementById('loginPin').value.trim();
-    if (!val || !rawPass) return alert('Введите ID / никнейм и пароль!');
-
-    const btn = document.getElementById('loginBtn');
-    btn.disabled = true; btn.textContent = '⏳ Вход...';
-    try {
-      const cleanVal = val.replace(/\s+/g, '');
-      const query = cleanVal.toUpperCase().startsWith('WSU-')
-        ? `user_id=eq.${encodeURIComponent(cleanVal.toUpperCase())}&limit=1`
-        : `nickname=ilike.${encodeURIComponent(val)}&limit=1`;
-      const rows = await sbFetch('profiles', { query });
-      const user = sbFirst(rows);
-      if (!user) return alert('Профиль не найден.');
-
-      const hashedPass = await hashPassword(rawPass);
-      const isHashedMatch = user.pin === hashedPass;
-      const isLegacyMatch = !String(user.pin).startsWith('sha256:') && user.pin === rawPass;
-
-      if (!isHashedMatch && !isLegacyMatch) {
-        return alert('Неверный пароль!');
-      }
-
-      // Автоматически шифруем старый 4-значный PIN при первом входе
-      if (isLegacyMatch) {
-        await sbFetch('profiles', {
-          method: 'PATCH',
-          query: `user_id=eq.${encodeURIComponent(user.user_id)}`,
-          body: { pin: hashedPass }
-        });
-        user.pin = hashedPass;
-      }
-
-      localStorage.setItem('ws_user_profile', JSON.stringify(user));
-      myProfile = user;
-      if (returnTargetUrl) { window.location.href = returnTargetUrl; return; }
-      await refreshMyProfile();
-    } catch (e) { alert('Ошибка входа: ' + e.message); }
-    finally { btn.disabled = false; btn.textContent = '🚀 Войти в профиль'; }
-  }
-
-  async function saveProfileSettings() {
-    const bio = document.getElementById('setProfBio').value.trim();
-    const email = document.getElementById('setProfEmail').value.trim();
-    const newPass = document.getElementById('setProfNewPin').value.trim();
-    if (newPass && newPass.length < 6) return alert('Новый пароль должен содержать минимум 6 символов!');
-
-    const patchBody = { bio, email };
-    if (newPass) patchBody.pin = await hashPassword(newPass);
-
-    await sbFetch('profiles', { method: 'PATCH', query: `user_id=eq.${encodeURIComponent(myProfile.user_id)}`, body: patchBody });
-    closeProfileSettingsModal();
-    alert('Настройки профиля сохранены!');
-    await refreshMyProfile();
-  }
-
-  function logoutProfile() { localStorage.removeItem('ws_user_profile'); location.href = 'profile.html'; }
-
-  async function refreshMyProfile() {
-    const rows = await sbFetch('profiles', { query: `user_id=eq.${encodeURIComponent(myProfile.user_id)}` });
-    const fresh = sbFirst(rows);
-    if (fresh) { myProfile = fresh; localStorage.setItem('ws_user_profile', JSON.stringify(fresh)); }
-    await renderProfileDashboard(myProfile, false);
-  }
-
-  async function loadPublicProfile(userId) {
-    const rows = await sbFetch('profiles', { query: `user_id=eq.${encodeURIComponent(userId)}` });
-    const user = sbFirst(rows);
-    if (!user) { alert('Профиль не найден.'); location.href = 'index.html'; return; }
-    viewedProfile = user;
-    await renderProfileDashboard(user, true);
-  }
-
-  async function renderProfileDashboard(user, isReadOnly) {
+  async function renderOwnDashboard(bundle) {
+    const prof = bundle.profile;
     document.getElementById('authSection').classList.add('hidden');
     document.getElementById('profileDashboard').classList.remove('hidden');
 
-    const xpVal = user.xp || 0;
-    const prog = typeof getRankProgress === 'function' ? getRankProgress(xpVal) : { title: getRankByXp(xpVal), pct: 100, label: `${xpVal} XP` };
+    const xpVal = prof.total_xp || 0;
+    const prog = getRankProgress(xpVal);
+    const name = prof.display_name || prof.username || 'Игрок';
 
-    document.getElementById('profAvatar').textContent = user.nickname.charAt(0).toUpperCase();
-    document.getElementById('profNickname').textContent = user.nickname;
-    document.getElementById('profUserId').textContent = user.user_id;
-    document.getElementById('profBioText').textContent = user.bio || '';
+    document.getElementById('profAvatar').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('profNickname').textContent = name;
+    document.getElementById('profUserId').textContent = prof.public_code || 'WSU-0000';
+    document.getElementById('profBioText').textContent = prof.bio || '';
     document.getElementById('profRankBadge').textContent = `🏅 ${prog.title}`;
     document.getElementById('rankProgressLabel').textContent = prog.nextTitle ? `Следующее звание: ${prog.nextTitle}` : 'Достигнут высший ранг!';
     document.getElementById('rankNextTarget').textContent = prog.label;
     document.getElementById('rankProgressFill').style.width = `${prog.pct}%`;
 
     document.getElementById('statXp').textContent = `${xpVal} XP`;
-    document.getElementById('statStreak').textContent = `${user.streak || 1} дн.`;
-    document.getElementById('statWins').textContent = user.duel_wins || 0;
-    document.getElementById('statCert').textContent = user.cert_id || 'Нет';
+    document.getElementById('statStreak').textContent = `${prof.streak_days || 1} дн.`;
+    document.getElementById('statWins').textContent = prof.duel_wins || 0;
 
-    if (isReadOnly) {
-      document.getElementById('ownerActions').classList.add('hidden');
-      document.getElementById('guestActions').classList.remove('hidden');
-      document.getElementById('guestChallengeBtn').href = `duel.html?challenge=${encodeURIComponent(user.user_id)}&targetName=${encodeURIComponent(user.nickname)}`;
-      document.getElementById('notificationsCard').classList.add('hidden');
-      document.getElementById('ownerExtraGrid').classList.add('hidden');
-      await loadAwardsOnly(user);
+    // Проверяем сертификаты пользователя
+    const { data: certs } = await window.Lexora.sb.from('certificates').select('id, cefr_level').eq('user_id', bundle.authUser.id).limit(1);
+    document.getElementById('statCert').textContent = certs?.length ? `${certs[0].cefr_level} (${certs[0].id})` : 'Нет';
+
+    await renderLanguagesAndExams(bundle);
+    await loadNotificationsAndAwards(prof);
+    await loadMyGroupsAndDuels(prof);
+    await loadSchoolConnection(bundle);
+  }
+
+  async function renderLanguagesAndExams(bundle) {
+    const langs = await window.Lexora.Content.getAvailableLanguages();
+    const langMap = Object.fromEntries(langs.map(l => [l.code, l]));
+    const progressList = bundle.languageProgress || [];
+
+    const lBox = document.getElementById('myLanguagesList');
+    lBox.innerHTML = progressList.length ? progressList.map(lp => {
+      const info = langMap[lp.target_lang] || { flag_emoji: '🌍', name_ru: lp.target_lang.toUpperCase() };
+      return `<div class="list-row" style="display:flex; justify-content:space-between; align-items:center;">
+        <div><b>${esc(info.flag_emoji)} ${esc(info.name_ru)}</b><div style="font-size:0.82rem; color:var(--muted);">Опыт: ${lp.xp || 0} XP</div></div>
+        <span style="background:rgba(99,102,241,0.18); color:var(--primary); padding:4px 10px; border-radius:8px; font-weight:800;">${esc(lp.estimated_cefr || 'A1')}</span>
+      </div>`;
+    }).join('') : '<p style="color:var(--muted); font-size:0.9rem;">Выберите язык в шапке и пройдите первый тест!</p>';
+
+    const { data: attempts } = await window.Lexora.sb.from('exam_attempts').select('*').eq('user_id', bundle.authUser.id).order('created_at', { ascending: false }).limit(6);
+    const eBox = document.getElementById('myExamsList');
+    eBox.innerHTML = attempts?.length ? attempts.map(a => {
+      const info = langMap[a.target_lang] || { flag_emoji: '🌍', name_ru: a.target_lang.toUpperCase() };
+      return `<div class="list-row" style="display:flex; justify-content:space-between; align-items:center;">
+        <div><b>${esc(info.flag_emoji)} ${esc(info.name_ru)}</b> (${a.mode === 'full_exam' ? 'Полный экзамен' : 'Экспресс-тест'})<div style="font-size:0.8rem; color:var(--muted);">${new Date(a.created_at).toLocaleDateString('ru-RU')} • Балл: ${a.overall_score}/160</div></div>
+        <span style="background:rgba(16,185,129,0.16); color:var(--accent); padding:4px 10px; border-radius:8px; font-weight:800;">${esc(a.estimated_cefr)}</span>
+      </div>`;
+    }).join('') : '<p style="color:var(--muted); font-size:0.9rem;">Вы ещё не проходили экзамен CEFR.</p>';
+  }
+
+  async function loadPublicProfile(pubCode) {
+    const { data: prof } = await window.Lexora.sb.from('user_profiles').select('*').eq('public_code', pubCode).maybeSingle();
+    if (!prof) { alert('Профиль не найден.'); location.href = 'index.html'; return; }
+
+    document.getElementById('authSection').classList.add('hidden');
+    document.getElementById('profileDashboard').classList.remove('hidden');
+    document.getElementById('ownerActions').classList.add('hidden');
+    document.getElementById('guestActions').classList.remove('hidden');
+    document.getElementById('notificationsCard').classList.add('hidden');
+    document.getElementById('ownerExtraGrid').classList.add('hidden');
+    document.getElementById('languagesAndExamsGrid').classList.add('hidden');
+
+    const name = prof.display_name || prof.username || 'Игрок';
+    const prog = getRankProgress(prof.total_xp || 0);
+    document.getElementById('profAvatar').textContent = name.charAt(0).toUpperCase();
+    document.getElementById('profNickname').textContent = name;
+    document.getElementById('profUserId').textContent = prof.public_code;
+    document.getElementById('profBioText').textContent = prof.bio || '';
+    document.getElementById('profRankBadge').textContent = `🏅 ${prog.title}`;
+    document.getElementById('statXp').textContent = `${prof.total_xp || 0} XP`;
+    document.getElementById('statStreak').textContent = `${prof.streak_days || 1} дн.`;
+    document.getElementById('statWins').textContent = prof.duel_wins || 0;
+    document.getElementById('guestChallengeBtn').href = `duel.html?challenge=${encodeURIComponent(prof.public_code)}&targetName=${encodeURIComponent(name)}`;
+  }
+  async function loadNotificationsAndAwards(prof) {
+    const pubCode = prof.public_code;
+    if (!pubCode) return;
+
+    const { data: notifs } = await window.Lexora.sb.from('notifications').select('*').eq('target_id', pubCode).order('created_at', { ascending: false }).limit(15);
+    const box = document.getElementById('notificationsList');
+    const clearBtn = document.getElementById('clearNotifsBtn');
+
+    if (notifs?.length) {
+      clearBtn.classList.remove('hidden');
+      box.innerHTML = notifs.map(n => `
+        <div class="list-row" id="notif_${esc(n.id)}" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="flex:1; min-width:190px;"><b>${esc(n.title)}</b><div style="color:var(--muted); font-size:0.85rem;">${esc(n.body)}</div></div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            ${n.link ? `<a href="${esc(n.link)}" onclick="dismissNotification('${esc(n.id)}', true)" class="btn btn-sm btn-accent">⚔️ Открыть</a>` : ''}
+            <button class="btn btn-sec btn-sm" onclick="dismissNotification('${esc(n.id)}')">✕</button>
+          </div>
+        </div>`).join('');
     } else {
-      document.getElementById('ownerActions').classList.remove('hidden');
-      document.getElementById('guestActions').classList.add('hidden');
-      document.getElementById('notificationsCard').classList.remove('hidden');
-      document.getElementById('ownerExtraGrid').classList.remove('hidden');
-      await loadNotificationsAndAwards(user);
-      await loadMyGroupsAndDuels(user);
-      await loadSchoolConnection(user);
+      clearBtn.classList.add('hidden');
+      box.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Новых уведомлений пока нет.</p>';
     }
-  }
-  async function loadAwardsOnly(user) {
-    try {
-      const awards = await sbFetch('student_awards', { query: `student_name=ilike.${encodeURIComponent(user.full_name || user.nickname)}&order=created_at.desc` });
-      const awBox = document.getElementById('awardsList');
-      if (awards && awards.length) {
-        awBox.innerHTML = awards.map(a => `
-          <div class="award-card">
-            <div style="font-size:0.78rem; color:#f59e0b; font-weight:700;">ОФИЦИАЛЬНАЯ ГРАМОТА WORDSPRINT</div>
-            <h3 style="margin:4px 0; font-size:1rem;">${a.award_title}</h3>
-            <div style="font-size:0.84rem; color:var(--muted);">Выдана: <b>${a.student_name}</b> • Преподаватель: ${a.teacher_name}</div>
-          </div>
-        `).join('');
-      }
-    } catch (e) {}
-  }
 
-  async function loadNotificationsAndAwards(user) {
-    try {
-      const targets = new Array(user.user_id);
-      if (user.student_code) targets.push(user.student_code);
-      const notifs = await sbFetch('notifications', { query: `target_id=in.(${targets.join(',')})&order=created_at.desc&limit=15` });
-      const box = document.getElementById('notificationsList');
-      const clearBtn = document.getElementById('clearNotifsBtn');
-
-      if (notifs && notifs.length) {
-        clearBtn.classList.remove('hidden');
-        box.innerHTML = notifs.map(n => `
-          <div class="list-row" id="notif_${n.id}" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div style="flex:1; min-width:190px;">
-              <b>${n.title}</b>
-              <div style="color:var(--muted); font-size:0.85rem;">${n.body}</div>
-            </div>
-            <div style="display:flex; align-items:center; gap:6px;">
-              ${n.link ? `<a href="${n.link}" onclick="dismissNotification('${n.id}', true)" class="btn btn-sm btn-accent">⚔️ Открыть</a>` : ''}
-              <button class="btn btn-sec btn-sm" title="Закрыть" onclick="dismissNotification('${n.id}')">✕</button>
-            </div>
-          </div>
-        `).join('');
-      } else {
-        clearBtn.classList.add('hidden');
-        box.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Новых уведомлений пока нет.</p>';
-      }
-      document.querySelectorAll('.notif-badge, #navNotifCount').forEach(el => el.remove());
-      await loadAwardsOnly(user);
-    } catch (e) { console.error(e); }
+    const { data: awards } = await window.Lexora.sb.from('student_awards').select('*').eq('student_code', pubCode).order('created_at', { ascending: false });
+    if (awards?.length) {
+      document.getElementById('awardsList').innerHTML = awards.map(a => `
+        <div class="award-card">
+          <div style="font-size:0.78rem; color:#f59e0b; font-weight:700;">ОФИЦИАЛЬНАЯ ГРАМОТА LEXORA</div>
+          <h3 style="margin:4px 0; font-size:1rem;">${esc(a.award_title)}</h3>
+          <div style="font-size:0.84rem; color:var(--muted);">Выдана: <b>${esc(a.student_name)}</b> • Преподаватель: ${esc(a.teacher_name)}</div>
+        </div>`).join('');
+    }
   }
 
   async function dismissNotification(notifId, silent = false) {
-    try {
-      await sbFetch('notifications', { method: 'DELETE', query: `id=eq.${encodeURIComponent(notifId)}` });
-      if (!silent) {
-        const el = document.getElementById(`notif_${notifId}`);
-        if (el) el.remove();
-        const box = document.getElementById('notificationsList');
-        if (box && !box.querySelector('.list-row')) {
-          box.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Новых уведомлений пока нет.</p>';
-          document.getElementById('clearNotifsBtn').classList.add('hidden');
-        }
+    await window.Lexora.sb.from('notifications').delete().eq('id', notifId);
+    if (!silent) {
+      document.getElementById(`notif_${notifId}`)?.remove();
+      const box = document.getElementById('notificationsList');
+      if (box && !box.querySelector('.list-row')) {
+        box.innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Новых уведомлений пока нет.</p>';
+        document.getElementById('clearNotifsBtn').classList.add('hidden');
       }
-    } catch (e) {}
+    }
   }
 
   async function clearAllNotifications() {
-    if (!myProfile) return;
-    try {
-      const targets = new Array(myProfile.user_id);
-      if (myProfile.student_code) targets.push(myProfile.student_code);
-      await sbFetch('notifications', { method: 'DELETE', query: `target_id=in.(${targets.join(',')})` });
-      document.getElementById('notificationsList').innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Новых уведомлений пока нет.</p>';
-      document.getElementById('clearNotifsBtn').classList.add('hidden');
-    } catch (e) {}
+    if (!myBundle?.profile?.public_code) return;
+    await window.Lexora.sb.from('notifications').delete().eq('target_id', myBundle.profile.public_code);
+    document.getElementById('notificationsList').innerHTML = '<p style="color:var(--muted); font-size:0.9rem;">Новых уведомлений пока нет.</p>';
+    document.getElementById('clearNotifsBtn').classList.add('hidden');
   }
 
-  async function loadMyGroupsAndDuels(user) {
-    try {
-      const allGroups = await sbFetch('groups', { query: 'order=created_at.desc&limit=40' });
-      const mine = (allGroups || new Array()).filter(g => Array.isArray(g.members) && g.members.some(m => m.user_id === user.user_id));
-      const gBox = document.getElementById('myGroupsList');
-      if (mine.length) {
-        gBox.innerHTML = mine.map(g => `
-          <div class="list-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div><b>${g.title}</b> <span style="font-family:monospace; color:var(--accent); font-size:0.84rem;">(${g.code})</span></div>
-            <a href="groups.html?code=${encodeURIComponent(g.code)}" class="btn btn-sm">Открыть</a>
-          </div>
-        `).join('');
-      }
-
-      const duels = await sbFetch('duels', { query: `or=(player1_name.ilike.${encodeURIComponent(user.nickname)},player2_name.ilike.${encodeURIComponent(user.nickname)})&order=created_at.desc&limit=6` });
-      const dBox = document.getElementById('myDuelsHistoryList');
-      if (duels && duels.length) {
-        dBox.innerHTML = duels.map(d => {
-          const isP1 = d.player1_name && d.player1_name.toLowerCase() === user.nickname.toLowerCase();
-          const opp = isP1 ? (d.player2_name || 'Ожидает соперника') : d.player1_name;
-          const mySc = isP1 ? d.player1_score : d.player2_score;
-          const oppSc = isP1 ? d.player2_score : d.player1_score;
-          const status = !d.player2_name ? '⏳ Вызов активен' : (mySc > oppSc ? '🏆 Победа' : (mySc === oppSc ? '🤝 Ничья' : '⚔️ Сыграно'));
-          return `<div class="list-row" style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem;">
-            <div><b>vs ${opp}</b> (${d.level})</div>
-            <span style="font-weight:700;">${status}</span>
-          </div>`;
-        }).join('');
-      }
-    } catch (e) {}
+  async function loadMyGroupsAndDuels(prof) {
+    const { data: allGroups } = await window.Lexora.sb.from('groups').select('*').order('created_at', { ascending: false }).limit(40);
+    const mine = (allGroups || []).filter(g => Array.isArray(g.members) && g.members.some(m => m.user_id === prof.public_code));
+    if (mine.length) {
+      document.getElementById('myGroupsList').innerHTML = mine.map(g => `
+        <div class="list-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div><b>${esc(g.title)}</b> <span style="font-family:monospace; color:var(--accent); font-size:0.84rem;">(${esc(g.code)})</span></div>
+          <a href="groups.html?code=${encodeURIComponent(g.code)}" class="btn btn-sm">Открыть</a>
+        </div>`).join('');
+    }
   }
-  async function loadSchoolConnection(user) {
-    const info = document.getElementById('schoolStatusInfo');
-    if (user.teacher_code) {
-      info.innerHTML = `✅ Привязан к коду <b>${user.teacher_code}</b> (ученик: <b>${user.full_name || user.nickname}</b>).`;
-      const lessons = await sbFetch('lessons', { query: `teacher_code=eq.${encodeURIComponent(user.teacher_code)}&lesson_status=eq.active&order=created_at.desc` });
-      const lBox = document.getElementById('assignedLessonsList');
-      if (lessons && lessons.length) {
-        lBox.innerHTML = lessons.map(l => `
+  async function loadSchoolConnection(bundle) {
+    const pubCode = bundle.profile.public_code;
+    if (!pubCode) return;
+    const { data: links } = await window.Lexora.sb.from('teacher_students').select('*').eq('user_id', pubCode).limit(1);
+    if (links?.length) {
+      const tCode = links[0].teacher_code;
+      document.getElementById('schoolStatusInfo').innerHTML = `✅ Привязан к коду <b>${esc(tCode)}</b> (ученик: <b>${esc(links[0].student_name)}</b>).`;
+      const { data: lessons } = await window.Lexora.sb.from('lessons').select('*').eq('teacher_code', tCode).eq('lesson_status', 'active').order('created_at', { ascending: false });
+      if (lessons?.length) {
+        document.getElementById('assignedLessonsList').innerHTML = lessons.map(l => `
           <div class="list-row" style="display:flex; justify-content:space-between; align-items:center;">
-            <div><b>${l.title}</b><div style="font-size:0.82rem; color:var(--muted);">Код: ${l.code} • Слов: ${(l.words || new Array()).length}</div></div>
-            <a href="lesson.html?code=${l.code}" class="btn btn-sm">▶ Пройти</a>
-          </div>
-        `).join('');
+            <div><b>${esc(l.title)}</b><div style="font-size:0.82rem; color:var(--muted);">Код: ${esc(l.code)} • Слов: ${(l.words || []).length}</div></div>
+            <a href="lesson.html?code=${encodeURIComponent(l.code)}" class="btn btn-sm">▶ Пройти</a>
+          </div>`).join('');
       }
     }
   }
 
   async function bindTeacherCode() {
+    if (!myBundle?.profile) return;
     const tCode = document.getElementById('bindTeacherCode').value.trim().toUpperCase();
     const sCode = document.getElementById('bindStudentCode').value.trim().toUpperCase();
-    const fullName = document.getElementById('bindFullName').value.trim() || myProfile.nickname;
+    const fullName = document.getElementById('bindFullName').value.trim() || myBundle.profile.display_name || myBundle.profile.username;
     if (!tCode) return alert('Введите код репетитора или школы!');
 
-    const tRows = await sbFetch('teachers', { query: `code=eq.${encodeURIComponent(tCode)}` });
-    const teacher = sbFirst(tRows);
-    if (!teacher) return alert('Преподаватель с таким кодом не найден.');
+    const { data: newT } = await window.Lexora.sb.from('teacher_profiles').select('partner_code').eq('partner_code', tCode).maybeSingle();
+    const { data: oldT } = await window.Lexora.sb.from('teachers').select('code').eq('code', tCode).maybeSingle();
+    if (!newT && !oldT) return alert('Преподаватель с таким кодом не найден.');
 
-    await sbFetch('profiles', { method: 'PATCH', query: `user_id=eq.${encodeURIComponent(myProfile.user_id)}`, body: { teacher_code: tCode, student_code: sCode, full_name: fullName } });
-    const stRows = await sbFetch('teacher_students', { query: `teacher_code=eq.${encodeURIComponent(tCode)}` });
-    const existing = (stRows || new Array()).find(s => (sCode && s.student_code === sCode) || s.student_name.toLowerCase() === fullName.toLowerCase());
-    if (existing) {
-      await sbFetch('teacher_students', { method: 'PATCH', query: `id=eq.${existing.id}`, body: { user_id: myProfile.user_id } });
-    } else {
-      await sbFetch('teacher_students', { method: 'POST', body: { teacher_code: tCode, student_name: fullName, student_email: myProfile.email || '', user_id: myProfile.user_id, group_name: 'Общая группа' } });
-    }
-    alert('Вы успешно привязаны к преподавателю/школе!');
-    await refreshMyProfile();
-  }
-
-  async function applyShortXpCode() {
-    const raw = document.getElementById('shortXpCodeInput').value.trim().toUpperCase();
-    const parts = raw.split('-');
-    if (parts.length !== 2 || !parts.at(0).startsWith('X')) return alert('Неверный формат кода. Пример: X450-82');
-    const newXp = parseInt(parts.at(0).slice(1), 10);
-    const sig = parseInt(parts.at(1), 10);
-    if (isNaN(newXp) || sig !== (newXp * 7 + 13) % 97) return alert('Контрольная сумма кода не совпадает.');
-    await sbFetch('profiles', { method: 'PATCH', query: `user_id=eq.${encodeURIComponent(myProfile.user_id)}`, body: { xp: newXp } });
-    alert(`Опыт успешно обновлён до ${newXp} XP!`);
-    await refreshMyProfile();
+    const { error } = await window.Lexora.sb.from('teacher_students').insert({
+      teacher_code: tCode,
+      student_name: fullName,
+      student_code: sCode || myBundle.profile.public_code,
+      student_email: myBundle.authUser.email,
+      user_id: myBundle.profile.public_code,
+      group_name: 'Общая группа'
+    });
+    if (error) return alert('Ошибка привязки: ' + error.message);
+    alert('✅ Вы успешно привязаны к преподавателю/школе!');
+    await loadSchoolConnection(myBundle);
   }
 
   function openProfileSettingsModal() {
-    document.getElementById('setProfBio').value = myProfile.bio || '';
-    document.getElementById('setProfEmail').value = myProfile.email || '';
-    document.getElementById('setProfNewPin').value = '';
+    document.getElementById('setProfName').value = myBundle.profile.display_name || myBundle.profile.username || '';
+    document.getElementById('setProfBio').value = myBundle.profile.bio || '';
     document.getElementById('profSettingsModal').classList.remove('hidden');
   }
 
-  function closeProfileSettingsModal() { document.getElementById('profSettingsModal').classList.add('hidden'); }
+  function closeProfileSettingsModal() {
+    document.getElementById('profSettingsModal').classList.add('hidden');
+  }
 
-  
+  async function saveProfileSettings() {
+    const display_name = document.getElementById('setProfName').value.trim();
+    const bio = document.getElementById('setProfBio').value.trim();
+    if (!display_name) return alert('Введите отображаемое имя!');
+
+    const { error } = await window.Lexora.sb.from('user_profiles').update({
+      display_name,
+      bio,
+      updated_at: new Date().toISOString()
+    }).eq('user_id', myBundle.authUser.id);
+
+    if (error) return alert('Ошибка сохранения: ' + error.message);
+    closeProfileSettingsModal();
+    await window.LexoraUI.refreshAuthUI();
+    myBundle = window.LexoraUI.currentBundle;
+    await renderOwnDashboard(myBundle);
+    alert('✅ Настройки профиля сохранены!');
+  }
+
   function copyMyProfileLink() {
-    const url = `${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/profile.html?view=${encodeURIComponent(myProfile.user_id)}`;
+    const code = myBundle?.profile?.public_code;
+    if (!code) return;
+    const url = `${location.origin}${location.pathname}?view=${encodeURIComponent(code)}`;
     navigator.clipboard.writeText(url);
     alert('Ссылка на ваш профиль скопирована!');
   }

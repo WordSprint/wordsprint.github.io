@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Учебные группы — WordSprint</title>
-  <script src="config.js"></script>
+  <title>Учебные группы — Lexora</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="lexora-core.js"></script>
+  <script src="lexora-ui.js"></script>
   <style>
     :root {
       --bg: #0b0f19; --card: #131a2a; --input-bg: #0d1322; --border: #232d45;
@@ -57,28 +59,31 @@
 <body>
 <header>
   <div class="container nav">
-    <a href="index.html" class="logo">⚡ WordSprint</a>
+    <a href="index.html" class="logo">⚡ Lexora</a>
     <nav class="nav-links">
       <a href="index.html">Главная</a>
       <a href="profile.html">Мой профиль</a>
       <a href="teachers.html">Кабинет преподавателя</a>
       <a href="groups.html" class="active">Группы</a>
       <a href="duel.html">Веб-дуэль</a>
+      <div id="lexoraLangBar"></div>
       <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️</button>
     </nav>
+    <div id="lexoraAuthBar"></div>
   </div>
 </header>
+
 <main class="container" style="padding-bottom: 60px;">
   <section class="hero">
-    <h1>Учебные группы WordSprint</h1>
-    <p class="subtitle">Учите английский вместе с друзьями или классом, выполняйте недельную цель и соревнуйтесь в рейтинге.</p>
+    <h1>Учебные группы Lexora</h1>
+    <p class="subtitle">Учите языки вместе с друзьями или классом, выполняйте недельную цель и соревнуйтесь в рейтинге.</p>
   </section>
 
   <div id="groupsAuthGate" class="card hidden" style="max-width:560px; margin:20px auto; text-align:center;">
     <div style="font-size:2.6rem;">🔐</div>
-    <h2 style="margin-top:8px;">Войдите в профиль WordSprint</h2>
-    <p class="desc" id="groupsAuthDesc">Создавать учебные группы и вступать в них могут только пользователи с единым профилем. Сразу после регистрации вы автоматически попадёте в группу!</p>
-    <a id="groupsAuthBtn" href="profile.html" class="btn btn-accent">👤 Войти или создать профиль</a>
+    <h2 style="margin-top:8px;">Войдите в профиль Lexora</h2>
+    <p class="desc" id="groupsAuthDesc">Создавать учебные группы и вступать в них могут только пользователи с единым профилем.</p>
+    <button class="btn btn-accent" onclick="LexoraUI.openAuthModal('login')">👤 Войти или создать профиль</button>
   </div>
 
   <div id="savedGroupsBar" class="hidden" style="margin-bottom: 16px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -109,7 +114,6 @@
       <button class="btn btn-accent" id="createBtn" onclick="createGroup()">🏆 Создать группу</button>
     </div>
   </div>
-
   <div id="groupRoom" class="card hidden">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; border-bottom:1px solid var(--border); padding-bottom:18px; margin-bottom:20px;">
       <div>
@@ -137,8 +141,19 @@
   </div>
 </main>
 <script>
+  const esc = window.LexoraUI.esc;
   let currentGroup = null;
-  let me = null;
+  let meProfile = null;
+
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('lexora_theme', next);
+    document.getElementById('themeToggleBtn').textContent = next === 'light' ? '🌙' : '☀️';
+  }
+  if (localStorage.getItem('lexora_theme') === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
 
   function gen6Code() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -148,45 +163,46 @@
   }
 
   function rememberGroup(code, title) {
-    const saved = JSON.parse(localStorage.getItem('ws_saved_groups') || '[]');
+    const saved = JSON.parse(localStorage.getItem('lx_saved_groups') || '[]');
     const filtered = saved.filter(g => g.code !== code);
     filtered.unshift({ code, title });
-    localStorage.setItem('ws_saved_groups', JSON.stringify(filtered.slice(0, 6)));
+    localStorage.setItem('lx_saved_groups', JSON.stringify(filtered.slice(0, 6)));
     renderSavedGroupsChips();
   }
 
   function forgetGroup(code) {
-    const saved = JSON.parse(localStorage.getItem('ws_saved_groups') || '[]').filter(g => g.code !== code);
-    localStorage.setItem('ws_saved_groups', JSON.stringify(saved));
+    const saved = JSON.parse(localStorage.getItem('lx_saved_groups') || '[]').filter(g => g.code !== code);
+    localStorage.setItem('lx_saved_groups', JSON.stringify(saved));
     renderSavedGroupsChips();
   }
 
   function renderSavedGroupsChips() {
-    const saved = JSON.parse(localStorage.getItem('ws_saved_groups') || '[]');
+    const saved = JSON.parse(localStorage.getItem('lx_saved_groups') || '[]');
     const bar = document.getElementById('savedGroupsBar');
     const box = document.getElementById('savedGroupsChips');
-    if (!saved.length || !me) { bar.classList.add('hidden'); return; }
+    if (!saved.length || !meProfile) { bar.classList.add('hidden'); return; }
     bar.classList.remove('hidden');
     box.innerHTML = saved.map(g =>
-      `<button class="saved-chip" onclick="loadGroupByCode('${g.code}', true)"><b>${g.title}</b> <span style="font-family:monospace; color:var(--accent);">${g.code}</span></button>`
+      `<button class="saved-chip" onclick="loadGroupByCode('${esc(g.code)}', true)"><b>${esc(g.title)}</b> <span style="font-family:monospace; color:var(--accent);">${esc(g.code)}</span></button>`
     ).join('');
   }
 
   window.addEventListener('DOMContentLoaded', async () => {
-    me = getCurrentUserProfile();
+    await window.LexoraUI.init();
+    const bundle = window.LexoraUI.currentBundle;
     const urlCode = new URLSearchParams(window.location.search).get('code');
 
-    if (!me || !me.user_id) {
+    if (!bundle || !bundle.profile) {
       document.getElementById('groupsAuthGate').classList.remove('hidden');
       if (urlCode) {
-        document.getElementById('groupsAuthDesc').textContent = `Вас пригласили в учебную группу (${urlCode.toUpperCase()}). Создайте профиль или войдите — и система автоматически добавит вас в эту группу!`;
+        document.getElementById('groupsAuthDesc').textContent = `Вас пригласили в учебную группу (${urlCode.toUpperCase()}). Войдите или создайте профиль — и вы сразу попадёте в команду!`;
       }
-      document.getElementById('groupsAuthBtn').href = `profile.html?return=${encodeURIComponent(window.location.href)}`;
       return;
     }
 
+    meProfile = bundle.profile;
     document.getElementById('groupSetup').classList.remove('hidden');
-    document.getElementById('creatorProfileLabel').textContent = `${me.nickname} (${me.user_id})`;
+    document.getElementById('creatorProfileLabel').textContent = `${meProfile.display_name || meProfile.username} (${meProfile.public_code})`;
     renderSavedGroupsChips();
 
     if (urlCode) {
@@ -194,7 +210,7 @@
       await joinGroup();
       return;
     }
-    const active = localStorage.getItem('ws_active_group_code');
+    const active = localStorage.getItem('lx_active_group_code');
     if (active) await loadGroupByCode(active, false);
   });
 
@@ -206,17 +222,13 @@
     const btn = document.getElementById('createBtn');
     btn.disabled = true; btn.textContent = '⏳ Создаём...';
     try {
-      const freshRows = await sbFetch('profiles', { query: `user_id=eq.${encodeURIComponent(me.user_id)}` });
-      const freshMe = sbFirst(freshRows) || me;
-      localStorage.setItem('ws_user_profile', JSON.stringify(freshMe));
-      me = freshMe;
-
       const code = gen6Code();
-      const members = [{ name: me.nickname, xp: me.xp || 0, user_id: me.user_id }];
-      const rows = await sbFetch('groups', { method: 'POST', body: { code, title, weekly_goal, members } });
-      const created = sbFirst(rows);
+      const myName = meProfile.display_name || meProfile.username;
+      const members = [{ name: myName, xp: meProfile.total_xp || 0, user_id: meProfile.public_code }];
+      const { data: created, error } = await window.Lexora.sb.from('groups').insert({ code, title, weekly_goal, members }).select().single();
+      if (error) throw error;
       if (created && created.code) {
-        localStorage.setItem('ws_active_group_code', code);
+        localStorage.setItem('lx_active_group_code', code);
         rememberGroup(code, title);
         openRoom(created);
       }
@@ -232,39 +244,36 @@
     try { await loadGroupByCode(code, true); }
     finally { btn.disabled = false; btn.textContent = '🚀 Войти в группу'; }
   }
-
   async function loadGroupByCode(code, showAlert = false) {
     try {
-      const rows = await sbFetch('groups', { query: `code=eq.${encodeURIComponent(code)}` });
-      const group = sbFirst(rows);
-      if (!group || !group.code) {
+      const { data: group, error } = await window.Lexora.sb.from('groups').select('*').eq('code', code).maybeSingle();
+      if (error || !group || !group.code) {
         forgetGroup(code);
-        if (localStorage.getItem('ws_active_group_code') === code) localStorage.removeItem('ws_active_group_code');
+        if (localStorage.getItem('lx_active_group_code') === code) localStorage.removeItem('lx_active_group_code');
         if (showAlert) alert('Эта группа не найдена или была удалена.');
         return;
       }
-      localStorage.setItem('ws_active_group_code', group.code);
+      localStorage.setItem('lx_active_group_code', group.code);
       rememberGroup(group.code, group.title);
       await syncCurrentUserToGroup(group);
     } catch (e) { if (showAlert) alert('Ошибка: ' + e.message); }
   }
 
   async function syncCurrentUserToGroup(group) {
-    const freshRows = await sbFetch('profiles', { query: `user_id=eq.${encodeURIComponent(me.user_id)}` });
-    const freshMe = sbFirst(freshRows) || me;
-    localStorage.setItem('ws_user_profile', JSON.stringify(freshMe));
-    me = freshMe;
+    const bundle = await window.Lexora.Auth.getCurrentUserBundle();
+    if (bundle?.profile) meProfile = bundle.profile;
+    const myName = meProfile.display_name || meProfile.username;
 
     const members = Array.isArray(group.members) ? [...group.members] : [];
-    const idx = members.findIndex(m => m.user_id === freshMe.user_id);
+    const idx = members.findIndex(m => m.user_id === meProfile.public_code);
     if (idx >= 0) {
-      members.at(idx).xp = freshMe.xp || 0;
-      members.at(idx).name = freshMe.nickname;
+      members[idx].xp = meProfile.total_xp || 0;
+      members[idx].name = myName;
     } else {
-      members.push({ name: freshMe.nickname, xp: freshMe.xp || 0, user_id: freshMe.user_id });
+      members.push({ name: myName, xp: meProfile.total_xp || 0, user_id: meProfile.public_code });
     }
-    const updated = await sbFetch('groups', { method: 'PATCH', query: `id=eq.${group.id}`, body: { members } });
-    openRoom(sbFirst(updated) || { ...group, members });
+    const { data: updated } = await window.Lexora.sb.from('groups').update({ members }).eq('id', group.id).select().single();
+    openRoom(updated || { ...group, members });
   }
 
   function openRoom(group) {
@@ -275,7 +284,8 @@
     document.getElementById('roomCode').textContent = group.code || '—';
     document.getElementById('roomGoal').textContent = group.weekly_goal || 350;
 
-    document.getElementById('autoSyncProfileBanner').innerHTML = `✅ Ваш профиль <b>${me.nickname}</b> (${me.user_id}) привязан — опыт (<b>${me.xp || 0} XP</b>) синхронизируется автоматически.`;
+    const myName = meProfile.display_name || meProfile.username;
+    document.getElementById('autoSyncProfileBanner').innerHTML = `✅ Ваш профиль <b>${esc(myName)}</b> (${esc(meProfile.public_code)}) привязан — опыт (<b>${meProfile.total_xp || 0} XP</b>) синхронизируется автоматически.`;
 
     const members = Array.isArray(group.members) ? [...group.members].sort((a, b) => (b.xp || 0) - (a.xp || 0)) : [];
     const totalXp = members.reduce((sum, m) => sum + (m.xp || 0), 0);
@@ -290,11 +300,11 @@
       const xpVal = m.xp || 0;
       const pct = Math.min(100, Math.round((xpVal / group.weekly_goal) * 100));
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
-      const isSelf = m.user_id === me.user_id;
+      const isSelf = m.user_id === meProfile.public_code;
 
       const nameHtml = m.user_id
-        ? `<a href="profile.html?view=${encodeURIComponent(m.user_id)}" style="color:var(--primary); text-decoration:underline;">${m.name}</a>`
-        : `<span>${m.name}</span>`;
+        ? `<a href="profile.html?view=${encodeURIComponent(m.user_id)}" style="color:var(--primary); text-decoration:underline;">${esc(m.name)}</a>`
+        : `<span>${esc(m.name)}</span>`;
 
       const duelBtn = (!isSelf && m.user_id)
         ? `<a href="duel.html?challenge=${encodeURIComponent(m.user_id)}&targetName=${encodeURIComponent(m.name)}" class="btn btn-secondary btn-sm">⚔️ Вызов</a>`
@@ -313,24 +323,24 @@
             </div>
           </div>
           <div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div>
-        </div>
-      `;
+        </div>`;
     }).join('') : '<p style="color:var(--muted);">Пока нет участников.</p>';
   }
 
   async function refreshGroup() { if (currentGroup) await loadGroupByCode(currentGroup.code, true); }
   function leaveGroup() {
-    localStorage.removeItem('ws_active_group_code');
+    localStorage.removeItem('lx_active_group_code');
     currentGroup = null;
     document.getElementById('groupRoom').classList.add('hidden');
     document.getElementById('groupSetup').classList.remove('hidden');
   }
 
   function copyInviteLink() {
-    const base = `${WS_CONFIG.SITE_URL.replace(/\/$/, '')}/groups.html`;
-    const text = `Присоединяйся к нашей группе «${currentGroup.title}» в WordSprint! Код: ${currentGroup.code}\n${base}?code=${currentGroup.code}`;
+    const base = `${location.origin}${location.pathname}`;
+    const url = `${base}?code=${currentGroup.code}`;
+    const text = `Присоединяйся к нашей группе «${currentGroup.title}» в Lexora! Код: ${currentGroup.code}\n${url}`;
     if (navigator.share) {
-      navigator.share({ title: `Группа «${currentGroup.title}» в WordSprint`, text, url: `${base}?code=${currentGroup.code}` });
+      navigator.share({ title: `Группа «${currentGroup.title}» в Lexora`, text, url });
     } else {
       navigator.clipboard.writeText(text);
       alert('Приглашение в группу скопировано!');

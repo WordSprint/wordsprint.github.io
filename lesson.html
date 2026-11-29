@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Урок WordSprint</title>
-  <script src="config.js"></script>
+  <title>Урок — Lexora</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <script src="lexora-core.js"></script>
+  <script src="lexora-ui.js"></script>
   <style>
     :root {
       --bg: #0b0f19; --card: #131a2a; --input-bg: #0d1322; --border: #232d45;
@@ -18,8 +20,8 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
     a { color: inherit; text-decoration: none; }
     .container { max-width: 720px; margin: 0 auto; padding: 0 20px; }
-    header { border-bottom: 1px solid var(--border); background: var(--card); }
-    .nav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+    header { border-bottom: 1px solid var(--border); background: var(--card); position: sticky; top: 0; z-index: 50; }
+    .nav { display: flex; justify-content: space-between; align-items: center; min-height: 64px; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
     .logo { font-weight: 800; font-size: 1.25rem; }
     .theme-btn { background: var(--input-bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 8px; cursor: pointer; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 26px; margin-top: 26px; }
@@ -41,17 +43,27 @@
 <body>
 <header>
   <div class="container nav">
-    <a href="index.html" class="logo">⚡ WordSprint</a>
-    <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️</button>
+    <a href="index.html" class="logo">⚡ Lexora</a>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️</button>
+      <div id="lexoraAuthBar"></div>
+    </div>
   </div>
 </header>
 
 <main class="container" style="padding-bottom: 60px;">
-  <div id="enterBox" class="card">
+  <div id="authGateBox" class="card hidden" style="text-align:center;">
+    <div style="font-size:2.6rem;">🔐</div>
+    <h1 style="margin-top:8px;">Войдите в профиль Lexora</h1>
+    <p class="desc">Проходить назначенные уроки и отправлять результаты преподавателю могут только авторизованные ученики.</p>
+    <button class="btn btn-accent" onclick="LexoraUI.openAuthModal('login')">👤 Войти или создать профиль</button>
+  </div>
+
+  <div id="enterBox" class="card hidden">
     <h1>📚 Интерактивный урок</h1>
     <p class="desc">Вы вошли под профилем <b id="lessonUserLabel" style="color:var(--accent);">—</b>. Введите код урока от преподавателя:</p>
-    <label>Код урока (например, LESSON-4821)</label>
-    <input type="text" id="lessonCodeInput" placeholder="LESSON-0000" style="text-transform:uppercase; font-family:monospace; font-weight:800; font-size:1.1rem;">
+    <label>Код урока (например, LSN-4821)</label>
+    <input type="text" id="lessonCodeInput" placeholder="LSN-0000" style="text-transform:uppercase; font-family:monospace; font-weight:800; font-size:1.1rem;">
     <button class="btn btn-accent" onclick="loadLesson()">🚀 Начать урок</button>
   </div>
 
@@ -73,7 +85,7 @@
     </div>
     <div id="optionsContainer"></div>
     <div id="spellContainer" class="hidden">
-      <input type="text" id="spellInput" placeholder="Напишите слово по-английски..." onkeydown="if(event.key==='Enter') checkSpell()">
+      <input type="text" id="spellInput" placeholder="Напишите слово на изучаемом языке..." onkeydown="if(event.key==='Enter') checkSpell()">
       <button class="btn" onclick="checkSpell()">Проверить</button>
     </div>
   </div>
@@ -87,34 +99,63 @@
   </div>
 </main>
 <script>
-  let me = null, currentLesson = null, wordsList = new Array(), idx = 0, mistakes = new Array(), locked = false;
+  const esc = window.LexoraUI.esc;
+  let meProfile = null, currentLesson = null, lessonLang = 'en', wordsList = [], idx = 0, mistakes = [], locked = false;
 
-  window.addEventListener('DOMContentLoaded', () => {
-    me = getCurrentUserProfile();
-    if (!me || !me.user_id) {
-      window.location.href = `profile.html?return=${encodeURIComponent(window.location.href)}`;
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('lexora_theme', next);
+    document.getElementById('themeToggleBtn').textContent = next === 'light' ? '🌙' : '☀️';
+  }
+  if (localStorage.getItem('lexora_theme') === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    await window.LexoraUI.init();
+    const bundle = window.LexoraUI.currentBundle;
+
+    if (!bundle || !bundle.profile) {
+      document.getElementById('authGateBox').classList.remove('hidden');
       return;
     }
-    document.getElementById('lessonUserLabel').textContent = `${me.full_name || me.nickname} (${me.user_id})`;
+
+    meProfile = bundle.profile;
+    document.getElementById('enterBox').classList.remove('hidden');
+    document.getElementById('lessonUserLabel').textContent = `${meProfile.display_name || meProfile.username} (${meProfile.public_code})`;
+
     const code = new URLSearchParams(window.location.search).get('code');
     if (code) {
       document.getElementById('lessonCodeInput').value = code.toUpperCase();
-      loadLesson();
+      await loadLesson();
     }
   });
+
+  function detectLessonLang(title) {
+    const m = String(title || '').match(/^\[([A-Z]{2})\]/i);
+    return m ? m.toLowerCase() : window.Lexora.Content.getActiveTargetLang();
+  }
 
   async function loadLesson() {
     const code = document.getElementById('lessonCodeInput').value.trim().toUpperCase();
     if (!code) return alert('Введите код урока!');
     try {
-      const rows = await sbFetch('lessons', { query: `code=eq.${encodeURIComponent(code)}` });
-      const lesson = sbFirst(rows);
-      if (!lesson) return alert('Урок с таким кодом не найден.');
+      const { data: lesson, error } = await window.Lexora.sb.from('lessons').select('*').eq('code', code).maybeSingle();
+      if (error || !lesson) return alert('Урок с таким кодом не найден.');
       if (lesson.lesson_status === 'closed') return alert('Преподаватель закрыл приём ответов по этому уроку.');
+      if (lesson.deadline_at && new Date() > new Date(lesson.deadline_at)) {
+        return alert('⏳ Срок сдачи этого урока (дедлайн) уже истёк.');
+      }
 
       currentLesson = lesson;
-      wordsList = Array.from(lesson.words || new Array());
-      if (lesson.settings && lesson.settings.shuffle) wordsList.sort(() => Math.random() - 0.5);
+      lessonLang = detectLessonLang(lesson.title);
+      wordsList = Array.isArray(lesson.words) ? [...lesson.words] : [];
+      if (lesson.settings?.shuffle) wordsList.sort(() => Math.random() - 0.5);
+
+      if (window.Lexora?.Analytics) {
+        window.Lexora.Analytics.track('mode_start', { mode: 'teacher_lesson', code });
+      }
 
       document.getElementById('enterBox').classList.add('hidden');
       if (lesson.theory_text && lesson.theory_text.trim()) {
@@ -131,21 +172,17 @@
     document.getElementById('theoryBox').classList.add('hidden');
     document.getElementById('quizBox').classList.remove('hidden');
     document.getElementById('lessonHeaderTitle').textContent = currentLesson.title;
-    idx = 0; mistakes = new Array();
+    idx = 0; mistakes = [];
     renderQuestion();
   }
 
   function speakWord() {
-    const cur = wordsList.at(idx);
-    if (!cur) return;
-    const u = new SpeechSynthesisUtterance(cur.en);
-    u.lang = 'en-US'; u.rate = 0.92;
-    speechSynthesis.speak(u);
+    const cur = wordsList[idx];
+    if (cur) window.Lexora.Content.speak(cur.en, lessonLang);
   }
-
   function renderQuestion() {
     locked = false;
-    const cur = wordsList.at(idx);
+    const cur = wordsList[idx];
     if (!cur) return finishLesson();
 
     document.getElementById('qStep').textContent = idx + 1;
@@ -170,7 +207,7 @@
 
     const wrongs = wordsList.filter(w => w.ru !== cur.ru).sort(() => Math.random() - 0.5).slice(0, 3).map(w => w.ru);
     while (wrongs.length < 3) wrongs.push(`Вариант ${wrongs.length + 1}`);
-    const opts = new Array(cur.ru, ...wrongs).sort(() => Math.random() - 0.5);
+    const opts = [cur.ru, ...wrongs].sort(() => Math.random() - 0.5);
 
     opts.forEach(o => {
       const b = document.createElement('button');
@@ -195,9 +232,9 @@
   function checkSpell() {
     if (locked) return;
     locked = true;
-    const cur = wordsList.at(idx);
+    const cur = wordsList[idx];
     const val = document.getElementById('spellInput').value.trim().toLowerCase();
-    if (val !== cur.en.toLowerCase()) mistakes.push(cur);
+    if (val !== String(cur.en || '').toLowerCase()) mistakes.push(cur);
     speakWord();
     setTimeout(() => { idx++; renderQuestion(); }, 650);
   }
@@ -209,27 +246,23 @@
     const total = wordsList.length;
     const score = Math.max(0, total - mistakes.length);
     const pct = Math.round((score / Math.max(1, total)) * 100);
-    const studentName = me.full_name || me.nickname;
+    const studentName = meProfile.display_name || meProfile.username;
 
     document.getElementById('finalScoreText').textContent = `${studentName}, ваш результат: ${score} из ${total} (${pct}%)`;
     document.getElementById('retryMistakesBtn').classList.toggle('hidden', mistakes.length === 0);
 
-    try {
-      await sbFetch('lesson_results', {
-        method: 'POST',
-        body: {
-          lesson_code: currentLesson.code,
-          student_name: studentName,
-          score, total,
-          mistakes: mistakes.map(m => m.en),
-          is_checked: false
-        }
-      });
-    } catch (e) { console.error(e); }
+    await window.Lexora.sb.from('lesson_results').insert({
+      lesson_code: currentLesson.code,
+      student_name: studentName,
+      score,
+      total,
+      mistakes: mistakes.map(m => m.en),
+      is_checked: false
+    });
   }
 
   function retryMistakes() {
-    wordsList = Array.from(mistakes);
+    wordsList = [...mistakes];
     document.getElementById('finishBox').classList.add('hidden');
     startQuizWords();
   }
