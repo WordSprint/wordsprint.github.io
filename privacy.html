@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Политика конфиденциальности — Lexora</title>
+  <style>
+    :root {
+      --bg: #0b0f19; --card: #131a2a; --border: #232d45;
+      --text: #f1f5f9; --muted: #94a3b8; --primary: #6366f1; --accent: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.65; padding: 24px 16px 48px; }
+    .container { max-width: 780px; margin: 0 auto; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+    h1 { font-size: 1.6rem; margin-bottom: 6px; }
+    h2 { font-size: 1.12rem; color: var(--accent); margin: 22px 0 8px; }
+    p, li { color: var(--muted); font-size: 0.94rem; margin-bottom: 8px; }
+    ul { margin-left: 20px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .btn { background: var(--primary); color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <a href="index.html" class="btn">← На главную Lexora</a>
+      <span style="color:var(--muted); font-size:0.84rem;">Редакция от 30.11.2026</span>
+    </div>
+
+    <div class="card">
+      <h1>Политика конфиденциальности платформы и приложения Lexora</h1>
+      <p>Настоящая Политика конфиденциальности описывает, какие данные собирает веб-платформа <strong>Lexora</strong> (<a href="https://github.io" style="color:var(--primary);">wordsprint.github.io</a>) и мобильное приложение <strong>Lexora (Android)</strong>, как они защищаются и используются.</p>
+
+      <h2>1. Какие данные мы обрабатываем</h2>
+      <ul>
+        <li><strong>Учётные данные:</strong> адрес электронной почты (Email), выбранный никнейм, отображаемое имя и уникальный публичный идентификатор профиля (формата <code>WSU-XXXX</code>). Пароли хранятся исключительно в зашифрованном (хешированном) виде через инфраструктуру аутентификации Supabase Auth и недоступны администрации в открытом виде.</li>
+        <li><strong>Учебный прогресс и сертификация:</strong> изучаемые языки, накопленный опыт (XP), статистика пройденных тем и дуэлей, результаты прохождения адаптивного и сертификационного экзамена CEFR (баллы по навыкам, длительность прохождения и технические отметки контроля фокуса окна/прокторинга).</li>
+        <li><strong>Голосовой ввод (микрофон):</strong> в режимах «Говорение» и в устной части экзамена CEFR используется системное распознавание речи устройства (Android SpeechRecognizer / Web Speech API) для проверки произношения. Аудиозаписи голоса не сохраняются на серверах Lexora.</li>
+        <li><strong>Обезличенная техническая аналитика:</strong> тип платформы (веб-браузер или Android), версия приложения, выбранный язык обучения и статистика использования режимов для улучшения качества платформы.</li>
+      </ul>
+
+      <h2>2. Цели обработки данных</h2>
+      <ul>
+        <li>Синхронизация учебного прогресса между веб-сайтом и мобильным приложением.</li>
+        <li>Проведение языковых дуэлей, работа учебных групп с преподавателями и верификация подлинности сертификатов CEFR по уникальному коду.</li>
+        <li>Обеспечение честности сертификационного тестирования (античит и контроль лимита попыток).</li>
+      </ul>
+
+      <h2>3. Хранение и защита данных</h2>
+      <p>Все данные передаются по защищённому протоколу HTTPS/TLS и хранятся в облачной базе данных PostgreSQL с включённой политикой разграничения доступа на уровне строк (Row-Level Security). Мы не продаём и не передаём персональные данные пользователей третьим лицам или рекламным сетям.</p>
+
+      <h2>4. Права пользователя и удаление аккаунта</h2>
+      <p>Пользователь вправе в любой момент обновить данные своего профиля, прекратить использование сервиса или запросить полное удаление своей учётной записи и связанного с ней учебного прогресса, обратившись через форму обратной связи на платформе или в официальное сообщество проекта.</p>
+    </div>
+  </div>
+</body>
+</html>
