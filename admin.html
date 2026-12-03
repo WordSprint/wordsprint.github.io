@@ -431,7 +431,7 @@
     status.textContent = `✅ Загружено: тем ${data.topics}, слов ${data.vocabulary}, рассказов ${data.stories}, диалогов ${data.dialogues}, экзамен ${data.exam}!`;
     loadAllDashboardData();
   }
-ы
+
 
   async function loadAdminSupporters() {
     const { data } = await sb.from('supporters').select('*').order('created_at', { ascending: false });

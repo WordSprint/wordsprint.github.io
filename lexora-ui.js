@@ -150,24 +150,30 @@
       } catch (err) { msg.style.color = '#f87171'; msg.textContent = err.message; }
     },
 
-    async handleRegister(e) {
+        async handleRegister(e) {
       e.preventDefault();
       const msg = document.getElementById('lxAuthMsg');
+      msg.style.color = '#38bdf8';
       msg.textContent = 'Создаём профиль...';
       try {
         const name = document.getElementById('lxRegName').value.trim();
-        await window.Lexora.Auth.signUp({
+        const data = await window.Lexora.Auth.signUp({
           email: document.getElementById('lxRegEmail').value.trim(),
           password: document.getElementById('lxRegPass').value,
           username: name.toLowerCase().replace(/[^a-z0-9_]/g, '') || 'user_' + Date.now(),
           displayName: name,
           targetLang: window.Lexora.Content.getActiveTargetLang()
         });
-        msg.style.color = '#34d399';
-        msg.textContent = '✅ Профиль создан! Проверьте почту для подтверждения или войдите.';
         await this.refreshAuthUI();
+        if (data?.access_token) {
+          this.closeAuthModal();
+        } else {
+          msg.style.color = '#34d399';
+          msg.textContent = '✅ Профиль создан! Проверьте почту для подтверждения или войдите.';
+        }
       } catch (err) { msg.style.color = '#f87171'; msg.textContent = err.message; }
     },
+
 
     async handleMigrate(e) {
       e.preventDefault();

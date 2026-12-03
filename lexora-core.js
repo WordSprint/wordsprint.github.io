@@ -246,22 +246,34 @@
       return await this.syncLanguagePackFromServer(targetLang, nativeLang);
     },
 
+        async fetchAllRows(buildQuery) {
+      let all = [];
+      let from = 0;
+      const step = 1000;
+      while (true) {
+        const { data, error } = await buildQuery().range(from, from + step - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all = all.concat(data);
+        if (data.length < step) break;
+        from += step;
+      }
+      return all;
+    },
+
     async syncLanguagePackFromServer(targetLang, nativeLang) {
       const packKey = `${targetLang}_${nativeLang}`;
-      const [topicsRes, vocabRes1, vocabRes2, storiesRes, dialoguesRes, dictRes, examRes] = await Promise.all([
+      const [topicsRes, vocabulary, storiesRes, dialoguesRes, dictRows, examRes] = await Promise.all([
         sb.from('course_topics').select('*').eq('target_lang', targetLang).eq('native_lang', nativeLang).eq('is_active', true).order('sort_order'),
-        sb.from('vocabulary').select('*').eq('target_lang', targetLang).eq('native_lang', nativeLang).range(0, 999),
-        sb.from('vocabulary').select('*').eq('target_lang', targetLang).eq('native_lang', nativeLang).range(1000, 2999),
+        this.fetchAllRows(() => sb.from('vocabulary').select('*').eq('target_lang', targetLang).eq('native_lang', nativeLang)),
         sb.from('stories').select('*').eq('target_lang', targetLang).eq('native_lang', nativeLang).eq('is_active', true),
         sb.from('dialogues').select('*').eq('target_lang', targetLang).eq('native_lang', nativeLang).eq('is_active', true),
-        sb.from('click_dictionary').select('word_lower, translation').eq('target_lang', targetLang).eq('native_lang', nativeLang).range(0, 2999),
+        this.fetchAllRows(() => sb.from('click_dictionary').select('word_lower, translation').eq('target_lang', targetLang).eq('native_lang', nativeLang)),
         sb.from('exam_questions').select('*').eq('target_lang', targetLang).eq('native_lang', nativeLang).eq('is_active', true)
       ]);
-      if (vocabRes1.error) throw vocabRes1.error;
 
-      const vocabulary = [...(vocabRes1.data || []), ...(vocabRes2.data || [])];
       const clickDict = {};
-      for (const row of (dictRes.data || [])) clickDict[row.word_lower] = row.translation;
+      for (const row of dictRows) clickDict[row.word_lower] = row.translation;
 
       const pack = {
         targetLang, nativeLang,
@@ -276,17 +288,16 @@
       return pack;
     },
 
-    async speak(text, targetLang = this.getActiveTargetLang()) {
-      if (!('speechSynthesis' in window)) return;
-      const langs = await this.getAvailableLanguages();
-      const langObj = langs.find((l) => l.code === targetLang);
-      const locale = langObj ? langObj.tts_locale : 'en-US';
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = locale;
-      utter.rate = 0.92;
-      window.speechSynthesis.speak(utter);
+
+    // Внутри LexoraContent:
+    speak(text, targetLang = this.getActiveTargetLang(), rate = 0.95) {
+      if (window.LexoraTTS) {
+        window.LexoraTTS.speak(text, targetLang, rate);
+      }
     }
+
+
+    
   };
 
   const LexoraAuth = {
@@ -539,4 +550,70 @@
     Analytics: LexoraAnalytics,
     createExamSession: (pack, options) => new LexoraExamSession(pack, options)
   };
+ 
+window.LexoraTTS = (function () {
+  let currentAudio = null;
+  const LANG_MAP = { en: 'en', es: 'es', de: 'de', fr: 'fr' };
+  const LOCALE_MAP = { en: 'en-US', es: 'es-ES', de: 'de-DE', fr: 'fr-FR' };
+
+  function fallbackBrowserTTS(text, langCode, rate) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = LOCALE_MAP[langCode] || 'en-US';
+    utter.rate = rate;
+    const voices = window.speechSynthesis.getVoices();
+    const best = voices.find(v => v.lang.toLowerCase().startsWith(langCode) && /natural|google|samantha|premium/i.test(v.name))
+              || voices.find(v => v.lang.toLowerCase().startsWith(langCode));
+    if (best) utter.voice = best;
+    setTimeout(() => window.speechSynthesis.speak(utter), 30);
+  }
+
+  async function speak(text, langCode = 'en', rate = 0.95) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    const tl = LANG_MAP[langCode] || 'en';
+    const locale = LOCALE_MAP[tl] || 'en-US';
+
+    // 1. Нативный TTS для Android (работает стабильно и 100% офлайн)
+    const capTTS = window.Capacitor?.Plugins?.TextToSpeech;
+    if (window.Capacitor?.isNativePlatform?.() && capTTS) {
+      try {
+        await capTTS.stop().catch(() => {});
+        await capTTS.speak({ text: clean, lang: locale, rate, pitch: 1.0, volume: 1.0 });
+        return;
+      } catch {}
+    }
+
+    // 2. Онлайн-озвучка для веба (исправленный URL)
+    if (clean.length <= 200 && navigator.onLine) {
+      const url = `https://google.com{tl}&q=${encodeURIComponent(clean)}`;
+      const audio = new Audio();
+      audio.referrerPolicy = 'no-referrer';
+      audio.src = url;
+      audio.playbackRate = rate;
+      currentAudio = audio;
+
+      audio.play().catch(() => {
+        fallbackBrowserTTS(clean, tl, rate);
+      });
+      return;
+    }
+
+    // 3. Офлайн-фоллбэк для браузера
+    fallbackBrowserTTS(clean, tl, rate);
+  }
+
+  return { speak };
+})();
+
+
+
 })(window);

@@ -518,7 +518,7 @@ async function saveLesson(status) {
     if (status === 'active') {
       const base = WS_CONFIG.SITE_URL.replace(/\/$/, '');
       const dl = data.deadline ? `\n⏰ Срок сдачи: ${data.deadline}` : '';
-      const defaultMsg = `📚 Новое домашнее задание в WordSprint от ${data.author_name}!\n📝 Тема: «${data.title}»\n🔑 Код урока: ${code}${dl}\n🔗 Пройти урок: ${base}/lesson.html?code=${code}`;
+      const defaultMsg = `📚 Новое домашнее задание в Lexora от ${data.author_name}!\n📝 Тема: «${data.title}»\n🔑 Код урока: ${code}${dl}\n🔗 Пройти урок: ${base}/lesson.html?code=${code}`;
       document.getElementById('publishedLessonCode').textContent = code;
       document.getElementById('publishedCustomMessage').value = defaultMsg;
       document.getElementById('lessonPublishedBox').classList.remove('hidden');
@@ -564,7 +564,7 @@ function emailLessonToStudents() {
   const target = cachedStudents.filter(s => !s.is_archived && s.student_email && (lastPublishedGroup === 'Все ученики' || s.group_name === lastPublishedGroup));
   const emails = target.map(s => s.student_email).join(',');
   const msg = document.getElementById('publishedCustomMessage').value.trim();
-  window.open(`mailto:${emails}?subject=${encodeURIComponent(`WordSprint: Задание «${lastPublishedTitle}» (${lastPublishedCode})`)}&body=${encodeURIComponent(msg)}`, '_blank');
+  window.open(`mailto:${emails}?subject=${encodeURIComponent(`Lexora: Задание «${lastPublishedTitle}» (${lastPublishedCode})`)}&body=${encodeURIComponent(msg)}`, '_blank');
 }
 
 function renderLessonsList() {
@@ -828,7 +828,7 @@ function remindScheduleEmail(idx) {
   if (!s) return;
   const target = cachedStudents.filter(st => !st.is_archived && st.student_email && (s.group === 'Все ученики' || st.group_name === s.group));
   const emails = target.map(st => st.student_email).join(',');
-  const subj = encodeURIComponent(`WordSprint: Напоминание о занятии (${s.day})`);
+  const subj = encodeURIComponent(`Lexora: Напоминание о занятии (${s.day})`);
   const body = encodeURIComponent(`Здравствуйте!\n\nНапоминаю о предстоящем занятии:\n📅 Когда: ${s.day}\n📝 Тема: ${s.topic || 'Английский язык'}\n${currentTeacher.call_link ? '📹 Ссылка на созвон: ' + currentTeacher.call_link : ''}`);
   window.open(`mailto:${emails}?subject=${subj}&body=${body}`, '_blank');
 }
@@ -874,7 +874,7 @@ async function loadTeacherData() {
     if (count >= 10) {
       ambBox.classList.add('ambassador');
       document.getElementById('statAmbassadorVal').textContent = `🏅 ${count}`;
-      document.getElementById('statAmbassadorLbl').textContent = 'Амбассадор WordSprint (учеников)';
+      document.getElementById('statAmbassadorLbl').textContent = 'Амбассадор Lexora (учеников)';
     } else {
       ambBox.classList.remove('ambassador');
       document.getElementById('statAmbassadorVal').textContent = `${count} / 10`;
@@ -921,7 +921,7 @@ function createErrorReviewLesson() {
 function sendFeedbackEmail(studentName, lessonCode, score, total) {
   const st = cachedStudents.find(s => s.student_name.toLowerCase() === studentName.toLowerCase());
   const email = st ? (st.student_email || '') : '';
-  const subj = encodeURIComponent(`WordSprint: Проверка задания ${lessonCode}`);
+  const subj = encodeURIComponent(`Lexora: Проверка задания ${lessonCode}`);
   const body = encodeURIComponent(`Здравствуйте, ${studentName}!\n\nВы выполнили задание ${lessonCode} с результатом ${score} из ${total}.\nКомментарий преподавателя:\n`);
   window.open(`mailto:${email}?subject=${subj}&body=${body}`, '_blank');
 }
@@ -933,7 +933,7 @@ function exportResultsCsv() {
   const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `wordsprint-report-${currentTeacher.code}.csv`;
+  a.download = `Lexora-report-${currentTeacher.code}.csv`;
   a.click();
 }
 
